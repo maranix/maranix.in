@@ -68,7 +68,9 @@ void main() {
   float amp = (1.0 - smoothstep(0.55, 1.0, uRipple)) * smoothstep(0.0, 0.06, uRipple);
 
   float shapeEnergy = 0.92 + uHover * 0.24 + uProgress * 0.42 + shapeRim * (0.32 + uProgress * 0.30);
-  float energy = (shapeEnergy + ring * amp * 1.1) * 0.5;
+  float bgLum = dot(srgbToLin(uBaseColor), vec3(0.2126, 0.7152, 0.0722));
+  float energyScale = mix(0.5, 0.92, smoothstep(0.16, 0.45, bgLum));
+  float energy = (shapeEnergy + ring * amp * 1.1) * energyScale;
   float core = (0.12 + uProgress * 0.18 + shapeRim * 0.24 + ring * amp * 0.24) * 0.5;
 
   vec3 col = applyPolarity(srgbToLin(uBaseColor), avgLab, energy, core);

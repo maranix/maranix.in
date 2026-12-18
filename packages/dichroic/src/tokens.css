@@ -94,15 +94,11 @@ dichroic-surface {
   height: 100%;
   display: block;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 
 .dichroic-surface-host {
   position: relative;
   overflow: hidden;
-}
-
-.dichroic-surface-host > :not(.dichroic-surface-canvas) {
-  position: relative;
-  z-index: 1;
+  isolation: isolate;
 }

@@ -204,7 +204,7 @@ portfolio-photos:not(:defined) {
 }
 
 .mega-name {
-  font-size: clamp(3.3rem, 11.2vw, 9.8rem);
+  font-size: clamp(2.2rem, 10.5vw, 9.8rem);
   line-height: 0.88;
   letter-spacing: -0.055em;
   text-align: center;
@@ -332,6 +332,7 @@ portfolio-photos:not(:defined) {
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--control-track);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -349,6 +350,7 @@ portfolio-photos:not(:defined) {
   overflow: hidden;
   padding: 0;
   background: transparent;
+  box-shadow: inset 0 0 0 1px var(--control-track);
   cursor: pointer;
 }
 
@@ -421,6 +423,7 @@ portfolio-photos:not(:defined) {
 
 .optical-plate {
   position: relative;
+  width: 100%;
   border-radius: var(--radius-surface);
   overflow: hidden;
   aspect-ratio: 1 / 1.05;
