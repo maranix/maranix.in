@@ -8,7 +8,7 @@ export class PortfolioPhotos extends HTMLElement {
     if (this.mounted) return;
     this.mounted = true;
 
-    const photos = getCuratedPhotos(6);
+    const photos = getCuratedPhotos(5);
     const total = getTotalPhotoCount();
 
     const header = document.createElement("div");
@@ -33,11 +33,11 @@ export class PortfolioPhotos extends HTMLElement {
     header.append(left, cta);
 
     const strip = document.createElement("div");
-    strip.className = "photo-strip";
+    strip.className = "photo-bento";
 
-    for (const photo of photos) {
+    photos.forEach((photo, idx) => {
       const link = document.createElement("a");
-      link.className = "photo-frame";
+      link.className = idx === 0 ? "photo-frame photo-frame--lead" : "photo-frame";
       link.href = photo.fullHref;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
@@ -55,7 +55,7 @@ export class PortfolioPhotos extends HTMLElement {
 
       link.append(img, caption);
       strip.appendChild(link);
-    }
+    });
 
     this.append(header, strip);
   }

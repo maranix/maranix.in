@@ -53,63 +53,81 @@
 
       <main id="landing">
         <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-grid">
-            <div class="hero-copy">
-              <div class="hero-kicker">
-                <span class="status-dot is-active" aria-hidden="true"></span>
-                <span class="eyebrow">LUCKNOW, INDIA · AVAILABLE FOR HIRE</span>
+          <canvas id="hero-optical-canvas" class="hero-aura-canvas" aria-hidden="true"></canvas>
+
+          <div class="hero-inner">
+            <div class="hero-kicker">
+              <span class="status-dot is-active" aria-hidden="true"></span>
+              <span class="eyebrow">LUCKNOW, INDIA · AVAILABLE FOR HIRE</span>
+            </div>
+
+            <h1 id="hero-title" class="mass-hero">
+              Raman<br />
+              <span class="hero-accent">Verma.</span>
+            </h1>
+
+            <p class="hero-statement">
+              Mobile &amp; Systems Engineer building fast software, zero-codegen Dart tooling, and
+              optical-first interfaces.
+            </p>
+
+            <div class="hero-meta-strip">
+              <div class="hero-meta-col">
+                <span class="eyebrow">PRIMARY CRAFT</span>
+                <p class="hero-meta-val">Flutter · Dart Tooling · TypeScript</p>
               </div>
-
-              <h1 id="hero-title" class="mass-hero">
-                Raman Verma.<br />
-                <span class="hero-accent">Systems &amp; Mobile.</span>
-              </h1>
-
-              <p id="hero-intro" class="mass-body hero-sub"></p>
-
-              <div class="hero-actions">
-                <dichroic-button variant="primary" data-href="mailto:ramanverma4183@gmail.com">
-                  Get in touch
-                </dichroic-button>
-                <dichroic-button
-                  variant="secondary"
-                  data-href="https://www.maranix.in/resume"
-                  data-external="true"
-                >
-                  Resume ↗
-                </dichroic-button>
-                <dichroic-button
-                  variant="secondary"
-                  data-href="https://photos.maranix.in"
-                  data-external="true"
-                >
-                  Photos ↗
-                </dichroic-button>
-                <dichroic-button
-                  variant="secondary"
-                  data-href="https://github.com/maranix"
-                  data-external="true"
-                >
-                  GitHub ↗
-                </dichroic-button>
+              <div class="hero-meta-col">
+                <span class="eyebrow">RECENTLY SHIPPED</span>
+                <p class="hero-meta-val">Circuitry · Dichroic · Analyzer Kit</p>
+              </div>
+              <div class="hero-meta-col">
+                <span class="eyebrow">DESIGN SYSTEM</span>
+                <p class="hero-meta-val">
+                  <a
+                    href="https://dichroic.maranix.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-accent-link"
+                    >dichroic.maranix.in ↗</a
+                  >
+                </p>
               </div>
             </div>
 
-            <div class="hero-prism" aria-hidden="true">
-              <canvas id="hero-optical-canvas" class="hero-optical-canvas"></canvas>
-              <div class="hero-prism-caption">
-                <span class="eyebrow">DICHROIC OPTICAL FIELD</span>
-                <span class="prism-hint">Move pointer to refract</span>
-              </div>
+            <div class="hero-actions">
+              <dichroic-button variant="primary" data-href="mailto:ramanverma4183@gmail.com">
+                Get in touch
+              </dichroic-button>
+              <dichroic-button
+                variant="secondary"
+                data-href="https://www.maranix.in/resume"
+                data-external="true"
+              >
+                Resume ↗
+              </dichroic-button>
+              <dichroic-button
+                variant="secondary"
+                data-href="https://photos.maranix.in"
+                data-external="true"
+              >
+                Photos ↗
+              </dichroic-button>
+              <dichroic-button
+                variant="secondary"
+                data-href="https://github.com/maranix"
+                data-external="true"
+              >
+                GitHub ↗
+              </dichroic-button>
             </div>
           </div>
         </section>
 
-        <section id="work" class="section" aria-label="Selected Work">
+        <section id="work" class="section reveal-block" aria-label="Selected Work">
           <portfolio-projects></portfolio-projects>
         </section>
 
-        <section id="experience" class="section" aria-label="Experience and Craft">
+        <section id="experience" class="section reveal-block" aria-label="Experience and Craft">
           <div class="section-head">
             <span class="eyebrow">02 · TRACK RECORD</span>
             <h2 class="mass-section-title">Experience &amp; Craft.</h2>
@@ -130,12 +148,12 @@
           </div>
         </section>
 
-        <section id="photos" class="section" aria-label="Photography">
+        <section id="photos" class="section reveal-block" aria-label="Photography">
           <portfolio-photos></portfolio-photos>
         </section>
       </main>
 
-      <footer class="site-footer">
+      <footer class="site-footer reveal-block">
         <div class="footer-head">
           <div>
             <span class="eyebrow">04 · CONTACT</span>

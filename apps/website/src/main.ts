@@ -1,6 +1,6 @@
 import { registerPortfolioPhotos } from "./components/portfolio-photos";
 import { registerPortfolioProjects } from "./components/portfolio-projects";
-import { EDUCATION, EXPERIENCE, PROFILE, SKILLS } from "./data/portfolio";
+import { EDUCATION, EXPERIENCE, SKILLS } from "./data/portfolio";
 import { mountLensToggle } from "./dichroic/component-shaders";
 import { registerDichroicElements, syncAllDichroicElements } from "./dichroic/elements";
 import { OpticalStageCanvas } from "./dichroic/light-field-shader";
@@ -15,35 +15,30 @@ registerPortfolioPhotos();
 // 1. Hero Variable-Mass Headline (bold at rest, swells on hover)
 const heroTitle = document.getElementById("hero-title");
 if (heroTitle) {
-  const mass = bindMassElement(heroTitle, { w0: 780, w1: 900, d0: 106, d1: 120 });
+  const mass = bindMassElement(heroTitle, { w0: 820, w1: 900, d0: 110, d1: 124 });
   heroTitle.addEventListener("pointerenter", () => mass.setActive(true));
   heroTitle.addEventListener("pointerleave", () => mass.setActive(false));
 }
 
-// 2. Hero Optical Prism Stage (real Dichroic OpticalStageCanvas)
+// 2. Hero Seamless Optical Aura (real Dichroic OpticalStageCanvas)
 const opticalCanvas = document.getElementById("hero-optical-canvas") as HTMLCanvasElement | null;
 if (opticalCanvas) {
   const stage = new OpticalStageCanvas(opticalCanvas);
   stage.setMode("field");
-  stage.setChromaGain(1.1);
+  stage.setChromaGain(0.58);
+  stage.setFocus(0.76, 0.36);
 
-  const prism = opticalCanvas.parentElement;
-  prism?.addEventListener("pointermove", (e) => {
+  const heroSection = opticalCanvas.closest<HTMLElement>(".hero");
+  heroSection?.addEventListener("pointermove", (e) => {
     const rect = opticalCanvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
     stage.setFocus(x, y);
-    stage.setProximity(1);
+    stage.setProximity(0.85);
   });
-  prism?.addEventListener("pointerleave", () => {
-    stage.setFocus(0.35, 0.45);
+  heroSection?.addEventListener("pointerleave", () => {
+    stage.setFocus(0.76, 0.36);
     stage.setProximity(0.35);
-  });
-  prism?.addEventListener("pointerdown", (e) => {
-    const rect = opticalCanvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
-    const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
-    stage.triggerRipple(x, y);
   });
 }
 
@@ -87,10 +82,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// 5. Populate Portfolio Content
-const introEl = document.getElementById("hero-intro");
-if (introEl) introEl.textContent = PROFILE.intro;
-
+// 5. Populate Experience, Skills & Education
 const expRoot = document.getElementById("experience-list");
 if (expRoot) {
   expRoot.innerHTML = "";
@@ -171,7 +163,30 @@ if (eduRoot) {
 
 const footerTitle = document.getElementById("footer-title");
 if (footerTitle) {
-  const mass = bindMassElement(footerTitle, { w0: 680, w1: 860, d0: 100, d1: 118 });
+  const mass = bindMassElement(footerTitle, { w0: 740, w1: 880, d0: 102, d1: 120 });
   footerTitle.addEventListener("pointerenter", () => mass.setActive(true));
   footerTitle.addEventListener("pointerleave", () => mass.setActive(false));
+}
+
+// 6. Scroll Reveal Fallback for browsers without animation-timeline: view()
+if (
+  !CSS.supports("(animation-timeline: view()) and (animation-range: entry)") &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold: 0.08 },
+  );
+
+  document.querySelectorAll<HTMLElement>(".reveal-block").forEach((el) => {
+    el.classList.add("reveal-fallback");
+    observer.observe(el);
+  });
 }
