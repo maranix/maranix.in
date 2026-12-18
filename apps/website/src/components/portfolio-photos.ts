@@ -15,15 +15,12 @@ export class PortfolioPhotos extends HTMLElement {
     plate.className = "optical-plate optical-plate--banner";
     plate.setAttribute("data-optical-mode", "field");
 
-    const canvas = document.createElement("canvas");
-    canvas.className = "optical-plate-canvas";
-    canvas.setAttribute("aria-hidden", "true");
-
     const title = document.createElement("h2");
     title.className = "optical-plate-title";
+    title.setAttribute("data-dichroic-reactive", "");
     title.textContent = "Through the Lens";
 
-    plate.append(canvas, title);
+    plate.append(title);
 
     const subbar = document.createElement("div");
     subbar.className = "photos-subbar";
@@ -32,10 +29,11 @@ export class PortfolioPhotos extends HTMLElement {
     count.className = "eyebrow tabular";
     count.textContent = `PHOTOGRAPHY · ${total} FRAMES`;
 
-    const cta = document.createElement("dichroic-button");
-    cta.setAttribute("variant", "primary");
-    cta.setAttribute("data-href", PROFILE.links.photos);
-    cta.setAttribute("data-external", "true");
+    const cta = document.createElement("a");
+    cta.className = "d-pill d-pill--primary";
+    cta.href = PROFILE.links.photos;
+    cta.target = "_blank";
+    cta.rel = "noopener noreferrer";
     cta.textContent = "Open Photos Gallery ↗";
 
     subbar.append(count, cta);

@@ -190,6 +190,9 @@ importers:
 
   apps/photos:
     dependencies:
+      '@maranix/dichroic':
+        specifier: workspace:*
+        version: link:../../packages/dichroic
       '@solidjs/web':
         specifier: ^2.0.4
         version: 2.0.4(solid-js@2.0.4)
@@ -215,6 +218,9 @@ importers:
 
   apps/website:
     devDependencies:
+      '@maranix/dichroic':
+        specifier: workspace:*
+        version: link:../../packages/dichroic
       '@maranix/styles':
         specifier: workspace:*
         version: link:../../packages/styles
@@ -224,6 +230,12 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.2.0(@types/node@24.19.4)(@vitest/ui@5.0.4)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)
+
+  packages/dichroic:
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
   packages/styles: {}
 

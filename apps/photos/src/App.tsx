@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { mountOpticalSurface, setTheme as setDichroicTheme } from "@maranix/dichroic";
+import { createEffect, createMemo, createSignal, onCleanup, onSettled } from "solid-js";
 import { DynamicGrid } from "./components/DynamicGrid";
 import { Lightbox } from "./components/Lightbox";
 import { WaterWheel } from "./components/WaterWheel";
@@ -64,6 +65,28 @@ export function App() {
   const [selectedMonth, setSelectedMonth] = createSignal(initial.month);
   const [theme, setTheme] = createSignal<ThemeId>(getInitialTheme());
   const [lightboxPhotoId, setLightboxPhotoId] = createSignal<string | null>(initial.photoId);
+
+  let stageRef: HTMLElement | undefined;
+  const assignStageRef = (el: HTMLElement) => {
+    stageRef = el;
+  };
+
+  createEffect(
+    () => theme(),
+    (mode) => {
+      setDichroicTheme(mode === "darkroom" ? "dark" : "light", false);
+    },
+  );
+
+  onSettled(() => {
+    if (!stageRef) return;
+    const handle = mountOpticalSurface(stageRef, {
+      mode: "ripple",
+      gain: 0.16,
+      param: 0.85,
+    });
+    return () => handle.destroy();
+  });
 
   createEffect(
     () => [selectedYear(), selectedMonth(), lightboxPhotoId()] as const,
@@ -136,7 +159,7 @@ export function App() {
         ariaLabel="Years"
       />
 
-      <main class="gallery-stage">
+      <main ref={assignStageRef} class="gallery-stage">
         <div class="theme-switcher" role="group" aria-label="Color theme">
           <button
             type="button"
@@ -161,7 +184,9 @@ export function App() {
         />
       </main>
 
-      <div class="gallery-corner">© maranix</div>
+      <a class="gallery-corner" href="https://maranix.in" title="Back to maranix.in">
+        © maranix
+      </a>
 
       <WaterWheel
         orientation="horizontal"

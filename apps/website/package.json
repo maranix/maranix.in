@@ -9,6 +9,7 @@
     "preview": "vp preview"
   },
   "devDependencies": {
+    "@maranix/dichroic": "workspace:*",
     "@maranix/styles": "workspace:*",
     "vite": "catalog:",
     "vite-plus": "catalog:"

@@ -1,6 +1,5 @@
+import { bindMassElement } from "@maranix/dichroic/spring";
 import { PROJECTS, type ProjectItem } from "../data/portfolio";
-import { syncAllDichroicElements } from "../dichroic/elements";
-import { bindMassElement } from "../dichroic/spring";
 
 export class PortfolioProjects extends HTMLElement {
   private mounted = false;
@@ -71,7 +70,6 @@ export class PortfolioProjects extends HTMLElement {
       this.expandedId = this.expandedId === project.id ? null : project.id;
       const update = () => {
         this.render();
-        requestAnimationFrame(syncAllDichroicElements);
       };
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if ("startViewTransition" in document && !prefersReduced) {

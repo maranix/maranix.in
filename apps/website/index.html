@@ -22,8 +22,6 @@
   </head>
   <body>
     <div id="hero-stage" class="band band--primary hero-stage-band">
-      <canvas id="hero-ripple-canvas" class="band-ripple-canvas" aria-hidden="true"></canvas>
-
       <header class="site-nav-wrap">
         <div class="container site-nav">
           <a class="brand-mark" href="#top">./MARANIX</a>
@@ -84,20 +82,22 @@
                   performance, clarity, and thoughtful engineering from the start.
                 </p>
                 <div class="about-actions">
-                  <dichroic-button
-                    variant="primary"
-                    data-href="https://www.maranix.in/resume"
-                    data-external="true"
+                  <a
+                    class="d-pill d-pill--primary"
+                    href="https://www.maranix.in/resume"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     View Resume ↗
-                  </dichroic-button>
-                  <dichroic-button
-                    variant="secondary"
-                    data-href="https://dichroic.maranix.in"
-                    data-external="true"
+                  </a>
+                  <a
+                    class="d-pill"
+                    href="https://dichroic.maranix.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
                     Dichroic System ↗
-                  </dichroic-button>
+                  </a>
                 </div>
               </div>
             </div>
@@ -113,8 +113,7 @@
           <div class="works-split reveal-block">
             <div class="works-left">
               <div class="optical-plate" data-optical-mode="lens">
-                <canvas class="optical-plate-canvas" aria-hidden="true"></canvas>
-                <h2 class="optical-plate-title">Some Works</h2>
+                <h2 class="optical-plate-title" data-dichroic-reactive>Some Works</h2>
               </div>
             </div>
 
@@ -127,8 +126,7 @@
             <div class="works-split">
               <div class="works-left">
                 <div class="optical-plate" data-optical-mode="wake">
-                  <canvas class="optical-plate-canvas" aria-hidden="true"></canvas>
-                  <h2 class="optical-plate-title">Work Experience</h2>
+                  <h2 class="optical-plate-title" data-dichroic-reactive>Work Experience</h2>
                 </div>
               </div>
               <div class="works-right">
@@ -139,8 +137,7 @@
 
           <div id="tools" class="tools-section reveal-block">
             <div class="optical-plate optical-plate--banner" data-optical-mode="spectrum">
-              <canvas class="optical-plate-canvas" aria-hidden="true"></canvas>
-              <h2 class="optical-plate-title">Tools &amp; Technologies</h2>
+              <h2 class="optical-plate-title" data-dichroic-reactive>Tools &amp; Technologies</h2>
             </div>
             <div id="tools-cloud" class="tools-cloud"></div>
           </div>
@@ -154,7 +151,6 @@
 
     <!-- Band 3: Contact + Footer (Full-Bleed Dichroic Ripple Shader) -->
     <footer id="contact" class="band band--primary footer-band">
-      <canvas id="footer-ripple-canvas" class="band-ripple-canvas" aria-hidden="true"></canvas>
       <div class="container footer-content">
         <div class="contact-split reveal-block">
           <div class="contact-left">

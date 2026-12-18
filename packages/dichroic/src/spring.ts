@@ -1,6 +1,12 @@
 export const MASS_OMEGA = 17;
 export const MASS_ZETA = 0.62;
 
+const reducedMotionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+export function prefersReducedMotion(): boolean {
+  return reducedMotionMedia.matches;
+}
+
 export class SpringValue {
   value: number;
   target: number;
@@ -21,7 +27,7 @@ export class SpringValue {
 
   setTarget(next: number, instant = false): void {
     this.target = next;
-    if (instant) {
+    if (instant || prefersReducedMotion()) {
       this.value = next;
       this.velocity = 0;
     }
@@ -137,5 +143,28 @@ export function bindMassElement(
       setProgress(active ? 1 : 0);
     },
     setProgress,
+  };
+}
+
+/** Attaches pointer/focus variable-mass spring behavior directly to any native HTML element. */
+export function attachMass(
+  el: HTMLElement,
+  cfg: MassRange = { w0: 540, w1: 820, d0: 96, d1: 116 },
+  triggerEl: HTMLElement = el,
+): () => void {
+  const ctrl = bindMassElement(el, cfg);
+  const onEnter = () => ctrl.setActive(true);
+  const onLeave = () => ctrl.setActive(false);
+
+  triggerEl.addEventListener("pointerenter", onEnter);
+  triggerEl.addEventListener("pointerleave", onLeave);
+  triggerEl.addEventListener("focus", onEnter);
+  triggerEl.addEventListener("blur", onLeave);
+
+  return () => {
+    triggerEl.removeEventListener("pointerenter", onEnter);
+    triggerEl.removeEventListener("pointerleave", onLeave);
+    triggerEl.removeEventListener("focus", onEnter);
+    triggerEl.removeEventListener("blur", onLeave);
   };
 }

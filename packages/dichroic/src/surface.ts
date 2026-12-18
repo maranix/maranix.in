@@ -1,5 +1,5 @@
-import { SpringValue, scheduleMotion } from "./spring";
-import { isDarkTheme, onThemeChange } from "./theme";
+import { SpringValue, prefersReducedMotion, scheduleMotion } from "./spring";
+import { onThemeChange, readCssPalette, type RgbColor } from "./theme";
 
 export const VERTEX_SRC = `#version 300 es
 precision highp float;
@@ -45,8 +45,11 @@ vec3 oklabToLinSrgb(vec3 c) {
   ), 0.0);
 }
 
-float edgeVignette(vec2 res) {
-  return 1.0 + res.x * 0.0;
+float edgeVignette(vec2 res, float amount) {
+  if (amount <= 0.001) return 1.0;
+  vec2 norm = (gl_FragCoord.xy / max(res, vec2(1.0))) * 2.0 - 1.0;
+  float edgeDist = length(max(abs(norm) - vec2(0.76), 0.0)) / 0.24;
+  return mix(1.0, 1.0 - smoothstep(0.0, 1.0, edgeDist), amount);
 }
 
 vec3 applyPolarity(vec3 baseLin, vec3 avgLab, float energy, float core) {
@@ -69,13 +72,13 @@ vec3 applyPolarity(vec3 baseLin, vec3 avgLab, float energy, float core) {
 }
 `;
 
-// 1. Spectral Field & Chromatic Cohesion
 const FIELD_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform vec3 uBaseColor;
 uniform float uChromaGain;
 uniform float uParam;
+uniform float uVignette;
 uniform vec4 uEmitter0;
 uniform vec4 uEmitter1;
 uniform vec4 uEmitter2;
@@ -98,7 +101,7 @@ void accumEmitter(vec2 uv, vec4 pr, vec3 col, inout vec3 labAccum, inout float t
 
 void main() {
   vec2 uv = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
-  float fade = edgeVignette(uResolution);
+  float fade = edgeVignette(uResolution, uVignette);
   vec3 labAccum = vec3(0.0);
   float totalW = 0.0, peakCore = 0.0;
   accumEmitter(uv, uEmitter0, uColor0, labAccum, totalW, peakCore);
@@ -111,13 +114,13 @@ void main() {
 }
 `;
 
-// 2. Tactile Ripple (Touch & Press Impulse Wave)
 const RIPPLE_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform vec3 uBaseColor;
 uniform float uChromaGain;
 uniform float uParam;
+uniform float uVignette;
 uniform float uRipple;
 uniform vec2 uFocus;
 uniform vec3 uColor0;
@@ -136,28 +139,30 @@ void main() {
   float band = minDim * (0.07 + uParam * 0.12);
 
   float ring = exp(-pow((dist - waveR) / max(band, 1.0), 2.0));
-  float trail = exp(-max(waveR - dist, 0.0) / max(band * 2.2, 1.0)) * step(dist, waveR) * 0.45;
-  float amp = (1.0 - smoothstep(0.65, 1.0, uRipple)) * (0.25 + 0.75 * smoothstep(0.0, 0.08, uRipple));
-  float pool = exp(-(dist * dist) / (minDim * minDim * 0.18)) * 0.55;
+  float trail = exp(-max(waveR - dist, 0.0) / max(band * 2.0, 1.0)) * step(dist, waveR) * 0.36;
+  float amp = (1.0 - smoothstep(0.55, 1.0, uRipple)) * smoothstep(0.0, 0.06, uRipple);
+
+  float baseGlow = exp(-pow(dist / max(minDim * 0.38, 1.0), 2.0)) * 0.42;
 
   vec3 lab0 = linSrgbToOklab(srgbToLin(uColor0));
   vec3 lab1 = linSrgbToOklab(srgbToLin(uColor1));
-  float t = clamp((dist - (waveR - band)) / max(band * 2.0, 1.0), 0.0, 1.0);
-  vec3 avgLab = mix(lab1, lab0, t);
+  float hueT = clamp(dist / max(maxR, 1.0), 0.0, 1.0);
+  vec3 avgLab = mix(lab0, lab1, hueT);
 
-  float fade = edgeVignette(uResolution);
-  float energy = ((ring + trail) * amp * 1.45 + pool) * uChromaGain * fade;
-  fragColor = vec4(applyPolarity(srgbToLin(uBaseColor), avgLab, energy, ring * amp * 0.35), 1.0);
+  float fade = edgeVignette(uResolution, uVignette);
+  float energy = (baseGlow + (ring + trail) * amp * 1.45) * uChromaGain * fade;
+  float core = (ring * amp * 0.24 + baseGlow * 0.12) * uChromaGain;
+  fragColor = vec4(applyPolarity(srgbToLin(uBaseColor), avgLab, energy, core), 1.0);
 }
 `;
 
-// 3. Dichroic Lens (Hue Inversion / Complementary Split)
 const LENS_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform vec3 uBaseColor;
 uniform float uChromaGain;
-uniform float uParam; // Lens radius
+uniform float uParam;
+uniform float uVignette;
 uniform vec2 uFocus;
 uniform vec3 uColor0;
 uniform vec3 uColor1;
@@ -167,38 +172,36 @@ ${SHARED_COLOR_GLSL}
 void main() {
   vec2 uv = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
   float minDim = min(uResolution.x, uResolution.y);
-  vec2 lensPos = uFocus * uResolution;
-  float dist = length(uv - lensPos);
-  float lensR = minDim * (0.18 + uParam * 0.24);
+  vec2 center = uFocus * uResolution;
+  float dist = length(uv - center);
+  float lensR = minDim * (0.16 + uParam * 0.14);
 
-  // Underlying horizontal dichroic wash
-  float baseT = smoothstep(0.15, 0.85, uv.x / max(uResolution.x, 1.0));
   vec3 lab0 = linSrgbToOklab(srgbToLin(uColor0));
   vec3 lab1 = linSrgbToOklab(srgbToLin(uColor1));
+  float baseT = clamp((uv.x / max(uResolution.x, 1.0)) * 0.75 + 0.15, 0.0, 1.0);
   vec3 underLab = mix(lab0, lab1, baseT);
 
-  // Dichroic optical filter: smoothly inverts / splits into complementary hue inside lens
   float inside = 1.0 - smoothstep(lensR * 0.72, lensR, dist);
   float rim = exp(-pow((dist - lensR * 0.86) / max(lensR * 0.14, 1.0), 2.0));
   vec3 compLab = mix(lab1, lab0, baseT);
   vec3 shiftedLab = mix(underLab, compLab, inside);
   shiftedLab = mix(shiftedLab, vec3(0.76, (lab0.yz + lab1.yz) * 0.65), rim * 0.45);
 
-  float fade = edgeVignette(uResolution);
+  float fade = edgeVignette(uResolution, uVignette);
   float energy = (0.72 + inside * 0.48 + rim * 0.65) * uChromaGain * fade;
   fragColor = vec4(applyPolarity(srgbToLin(uBaseColor), shiftedLab, energy, rim * 0.32), 1.0);
 }
 `;
 
-// 4. Velocity Wake (Motion Shear & Trail)
 const WAKE_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform vec3 uBaseColor;
 uniform float uChromaGain;
-uniform float uParam; // Trail reach
+uniform float uParam;
+uniform float uVignette;
 uniform vec2 uFocus;
-uniform vec2 uVelocity; // Normalized spring velocity
+uniform vec2 uVelocity;
 uniform vec3 uColor0;
 uniform vec3 uColor1;
 out vec4 fragColor;
@@ -222,31 +225,30 @@ void main() {
   float r = minDim * 0.24;
   float wWake = exp(-(dWake * dWake) / (r * r * 0.75));
 
-  // Color shifts from primary at head to secondary along the wake tail
   vec2 ba = tail - head;
   float tAlong = (speed > 0.5) ? clamp(dot(uv - head, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0) : 0.0;
   vec3 lab0 = linSrgbToOklab(srgbToLin(uColor0));
   vec3 lab1 = linSrgbToOklab(srgbToLin(uColor1));
   vec3 avgLab = mix(lab0, lab1, tAlong * smoothstep(2.0, 40.0, speed));
 
-  float fade = edgeVignette(uResolution);
+  float fade = edgeVignette(uResolution, uVignette);
   float energy = wWake * (1.05 + min(speed / (minDim * 0.25), 0.65)) * uChromaGain * fade;
   float core = exp(-(dWake * dWake) / (r * r * 0.18)) * 0.28;
   fragColor = vec4(applyPolarity(srgbToLin(uBaseColor), avgLab, energy, core), 1.0);
 }
 `;
 
-// 5. State Spectrum (Thermal / Load Wash)
 const SPECTRUM_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform vec3 uBaseColor;
 uniform float uChromaGain;
-uniform float uParam; // Energy level 0..1
-uniform vec3 uColor0; // Cool / Resting
-uniform vec3 uColor1; // Active
-uniform vec3 uColor2; // Warm / Peak
-uniform vec3 uColor3; // Limit / Alert
+uniform float uParam;
+uniform float uVignette;
+uniform vec3 uColor0;
+uniform vec3 uColor1;
+uniform vec3 uColor2;
+uniform vec3 uColor3;
 out vec4 fragColor;
 ${SHARED_COLOR_GLSL}
 
@@ -260,7 +262,6 @@ void main() {
   vec3 l2 = linSrgbToOklab(srgbToLin(uColor2));
   vec3 l3 = linSrgbToOklab(srgbToLin(uColor3));
 
-  // Spatial gradient shifted by current system energy (uParam)
   float s = clamp(x * 0.65 + uParam * 0.55 - 0.15, 0.0, 1.0);
   vec3 avgLab = mix(l0, l1, smoothstep(0.0, 0.38, s));
   avgLab = mix(avgLab, l2, smoothstep(0.35, 0.72, s));
@@ -268,47 +269,12 @@ void main() {
 
   float verticalBody = exp(-pow((y - 0.5) / 0.42, 2.0));
   float wave = 0.88 + 0.12 * cos((x - uParam) * 6.2831853);
-  float fade = edgeVignette(uResolution);
+  float fade = edgeVignette(uResolution, uVignette);
   float energy = verticalBody * wave * (0.78 + uParam * 0.55) * uChromaGain * fade;
 
   fragColor = vec4(applyPolarity(srgbToLin(uBaseColor), avgLab, energy, verticalBody * 0.16), 1.0);
 }
 `;
-
-export interface RgbColor {
-  r: number;
-  g: number;
-  b: number;
-}
-
-export function hexToRgb(hex: string): RgbColor {
-  const clean = hex.replace("#", "").trim();
-  const num = parseInt(clean, 16);
-  return {
-    r: ((num >> 16) & 255) / 255,
-    g: ((num >> 8) & 255) / 255,
-    b: (num & 255) / 255,
-  };
-}
-
-export function getSurfacePalette() {
-  const isDark = isDarkTheme();
-  return isDark
-    ? {
-        base: hexToRgb("#0A0C10"),
-        primary: hexToRgb("#00D4FF"),
-        secondary: hexToRgb("#FF2E93"),
-        warm: hexToRgb("#FFB020"),
-        error: hexToRgb("#FF3B4E"),
-      }
-    : {
-        base: hexToRgb("#F3F2EE"),
-        primary: hexToRgb("#0084D6"),
-        secondary: hexToRgb("#E01A68"),
-        warm: hexToRgb("#E07400"),
-        error: hexToRgb("#D91E36"),
-      };
-}
 
 export function compileProgram(gl: WebGL2RenderingContext, fragSrc: string): WebGLProgram | null {
   const vs = gl.createShader(gl.VERTEX_SHADER);
@@ -317,8 +283,19 @@ export function compileProgram(gl: WebGL2RenderingContext, fragSrc: string): Web
 
   gl.shaderSource(vs, VERTEX_SRC);
   gl.compileShader(vs);
+  if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return null;
+  }
+
   gl.shaderSource(fs, fragSrc);
   gl.compileShader(fs);
+  if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    return null;
+  }
 
   const prog = gl.createProgram();
   if (!prog) return null;
@@ -330,65 +307,54 @@ export function compileProgram(gl: WebGL2RenderingContext, fragSrc: string): Web
   return prog;
 }
 
-export type OpticalStageMode = "field" | "cohesion" | "ripple" | "lens" | "wake" | "spectrum";
+export type OpticalSurfaceMode = "field" | "ripple" | "lens" | "wake" | "spectrum";
 
-type ProgramKey = "field" | "ripple" | "lens" | "wake" | "spectrum";
-
-export class OpticalStageCanvas {
+export class OpticalSurface {
   readonly canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext | null = null;
-  private programs: Partial<Record<ProgramKey, WebGLProgram>> = {};
+  private programs: Partial<Record<OpticalSurfaceMode, WebGLProgram>> = {};
   private vao: WebGLVertexArrayObject | null = null;
 
-  private cssW = 0;
-  private cssH = 0;
-  private mode: OpticalStageMode = "field";
-  private chromaGain = 1.05;
-  private param = 1.0;
-  private primaryOverride: RgbColor | null = null;
-  private secondaryOverride: RgbColor | null = null;
+  private mode: OpticalSurfaceMode = "field";
+  private chromaGain = 0.5;
+  private param = 0.85;
+  private vignette = 0.0;
+  private baseOverride: RgbColor | null = null;
 
-  private focusX = new SpringValue(0.32, 14, 0.76);
-  private focusY = new SpringValue(0.46, 14, 0.76);
+  private focusX = new SpringValue(0.5, 14, 0.76);
+  private focusY = new SpringValue(0.5, 14, 0.76);
   private proximity = new SpringValue(0.35, 16, 0.68);
-  private modeBlend = new SpringValue(0, 15, 0.75);
   private ripple = new SpringValue(1.0, 6.5, 0.95);
   private motionScheduled = false;
+  private ro: ResizeObserver;
+  private unsubTheme: () => void;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     const gl = canvas.getContext("webgl2", { antialias: false, depth: false, stencil: false });
     if (gl) {
-      if ("drawingBufferColorSpace" in gl) {
-        try {
-          (
-            gl as WebGL2RenderingContext & { drawingBufferColorSpace: string }
-          ).drawingBufferColorSpace = "display-p3";
-        } catch {
-          // Fallback to sRGB
-        }
-      }
       this.gl = gl;
       this.vao = gl.createVertexArray();
-      const map: Record<ProgramKey, string> = {
+      const map: Record<OpticalSurfaceMode, string> = {
         field: FIELD_FRAG,
         ripple: RIPPLE_FRAG,
         lens: LENS_FRAG,
         wake: WAKE_FRAG,
         spectrum: SPECTRUM_FRAG,
       };
-      for (const [key, src] of Object.entries(map) as [ProgramKey, string][]) {
+      for (const [key, src] of Object.entries(map) as [OpticalSurfaceMode, string][]) {
         const prog = compileProgram(gl, src);
         if (prog) this.programs[key] = prog;
       }
     }
 
     this.syncSize();
-    new ResizeObserver(() => {
+    this.ro = new ResizeObserver(() => {
       this.syncSize();
       this.render();
-    }).observe(this.canvas);
-    onThemeChange(() => this.render());
+    });
+    this.ro.observe(this.canvas);
+    this.unsubTheme = onThemeChange(() => this.render());
   }
 
   syncSize(): void {
@@ -396,8 +362,6 @@ export class OpticalStageCanvas {
     const w = Math.max(rect.width, 1);
     const h = Math.max(rect.height, 1);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.cssW = w;
-    this.cssH = h;
     const pw = Math.round(w * dpr);
     const ph = Math.round(h * dpr);
     if (this.canvas.width !== pw || this.canvas.height !== ph) {
@@ -413,32 +377,23 @@ export class OpticalStageCanvas {
       const m1 = this.focusX.step(dt);
       const m2 = this.focusY.step(dt);
       const m3 = this.proximity.step(dt);
-      const m4 = this.modeBlend.step(dt);
-      const m5 = this.ripple.step(dt);
+      const m4 = this.ripple.step(dt);
       this.render();
-      const moving = m1 || m2 || m3 || m4 || m5;
+      const moving = m1 || m2 || m3 || m4;
       if (!moving) this.motionScheduled = false;
       return moving;
     });
   }
 
-  setMode(mode: OpticalStageMode, trigger = true): void {
+  setMode(mode: OpticalSurfaceMode, trigger = false): void {
     this.mode = mode;
-    if (mode === "field" || mode === "cohesion") {
-      this.modeBlend.setTarget(mode === "cohesion" ? 1 : 0);
-    }
-    if (mode === "lens" || mode === "wake") {
-      this.focusX.setTarget(0.5, true);
-      this.focusY.setTarget(0.5, true);
-    }
     if (mode === "ripple" && trigger) {
       this.triggerRipple(0.5, 0.5);
     }
-    this.ensureAnimating();
     this.render();
   }
 
-  getMode(): OpticalStageMode {
+  getMode(): OpticalSurfaceMode {
     return this.mode;
   }
 
@@ -461,101 +416,287 @@ export class OpticalStageCanvas {
     this.ensureAnimating();
   }
 
-  getProximityTarget(): number {
-    return this.proximity.target;
-  }
-
   setChromaGain(val: number): void {
-    this.chromaGain = val;
+    this.chromaGain = Math.max(0, Math.min(2, val));
     this.render();
   }
 
   setParam(val: number): void {
-    this.param = val;
+    this.param = Math.max(0, Math.min(1, val));
     this.render();
   }
 
-  setColors(primary: RgbColor | null, secondary: RgbColor | null): void {
-    this.primaryOverride = primary;
-    this.secondaryOverride = secondary;
+  setVignette(enabled: boolean): void {
+    this.vignette = enabled ? 1.0 : 0.0;
+    this.render();
+  }
+
+  setBaseColor(hex: string | null): void {
+    if (!hex) {
+      this.baseOverride = null;
+    } else {
+      const clean = hex.replace("#", "").trim();
+      const num = Number.parseInt(clean, 16);
+      this.baseOverride = {
+        r: ((num >> 16) & 255) / 255,
+        g: ((num >> 8) & 255) / 255,
+        b: (num & 255) / 255,
+      };
+    }
     this.render();
   }
 
   render(): void {
     if (!this.gl || !this.vao) return;
-    if (this.cssW <= 1 || this.cssH <= 1) this.syncSize();
-    if (this.cssW <= 1 || this.cssH <= 1) return;
-
-    const progKey: ProgramKey =
-      this.mode === "field" || this.mode === "cohesion" ? "field" : this.mode;
-    const program = this.programs[progKey];
-    if (!program) return;
-
     const gl = this.gl;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    const minDim = Math.min(w, h);
-    const pal = getSurfacePalette();
-    const c0 = this.primaryOverride ?? pal.primary;
-    const c1 = this.secondaryOverride ?? pal.secondary;
-    const c2 = pal.warm;
-    const c3 = pal.error;
+    if (w <= 1 || h <= 1) return;
+
+    const prog = this.programs[this.mode];
+    if (!prog) return;
+
+    const pal = readCssPalette();
+    const base = this.baseOverride ?? pal.base;
 
     gl.viewport(0, 0, w, h);
-    gl.useProgram(program);
+    gl.useProgram(prog);
     gl.bindVertexArray(this.vao);
 
-    gl.uniform2f(gl.getUniformLocation(program, "uResolution"), w, h);
-    gl.uniform3f(gl.getUniformLocation(program, "uBaseColor"), pal.base.r, pal.base.g, pal.base.b);
-    gl.uniform1f(gl.getUniformLocation(program, "uChromaGain"), this.chromaGain);
-    gl.uniform1f(gl.getUniformLocation(program, "uParam"), this.param);
-    gl.uniform3f(gl.getUniformLocation(program, "uColor0"), c0.r, c0.g, c0.b);
-    gl.uniform3f(gl.getUniformLocation(program, "uColor1"), c1.r, c1.g, c1.b);
+    gl.uniform2f(gl.getUniformLocation(prog, "uResolution"), w, h);
+    gl.uniform3f(gl.getUniformLocation(prog, "uBaseColor"), base.r, base.g, base.b);
+    gl.uniform1f(gl.getUniformLocation(prog, "uChromaGain"), this.chromaGain);
+    gl.uniform1f(gl.getUniformLocation(prog, "uParam"), this.param);
+    gl.uniform1f(gl.getUniformLocation(prog, "uVignette"), this.vignette);
 
-    if (progKey === "field") {
-      const blend = Math.max(0, Math.min(1, this.modeBlend.value));
-      const prox = Math.max(0, Math.min(1, this.proximity.value));
-      const span = w * 0.24 * (1 - prox);
+    const minDim = Math.min(w, h);
+    const fx = this.focusX.value;
+    const fy = this.focusY.value;
 
+    if (this.mode === "field") {
+      const p = this.proximity.value;
       gl.uniform4f(
-        gl.getUniformLocation(program, "uEmitter0"),
-        w * this.focusX.value * (1 - blend) + (w * 0.5 - span) * blend,
-        h * this.focusY.value * (1 - blend) + h * 0.5 * blend,
-        minDim * (0.58 * (1 - blend) + (0.52 + prox * 0.14) * blend),
-        1.08 * (1 - blend) + (0.98 + prox * 0.16) * blend,
+        gl.getUniformLocation(prog, "uEmitter0"),
+        w * fx,
+        h * fy,
+        minDim * (0.28 + p * 0.14),
+        0.55 + p * 0.4,
       );
       gl.uniform4f(
-        gl.getUniformLocation(program, "uEmitter1"),
-        w * 0.72 * (1 - blend) + (w * 0.5 + span) * blend,
-        h * 0.54 * (1 - blend) + h * 0.5 * blend,
-        minDim * (0.56 * (1 - blend) + (0.52 + prox * 0.14) * blend),
-        0.98 * (1 - blend) + (0.98 + prox * 0.16) * blend,
+        gl.getUniformLocation(prog, "uEmitter1"),
+        w * (1 - fx * 0.45),
+        h * (0.55 - fy * 0.18),
+        minDim * 0.34,
+        0.72,
       );
       gl.uniform4f(
-        gl.getUniformLocation(program, "uEmitter2"),
-        w * 0.52,
-        h * 0.28,
-        minDim * 0.44,
-        0.42 * (1 - blend),
+        gl.getUniformLocation(prog, "uEmitter2"),
+        w * 0.3,
+        h * 0.65,
+        minDim * 0.28,
+        0.42,
       );
-      gl.uniform3f(gl.getUniformLocation(program, "uColor2"), c2.r, c2.g, c2.b);
-    } else if (progKey === "ripple") {
-      gl.uniform2f(gl.getUniformLocation(program, "uFocus"), this.focusX.value, this.focusY.value);
-      gl.uniform1f(gl.getUniformLocation(program, "uRipple"), this.ripple.value);
-    } else if (progKey === "lens") {
-      gl.uniform2f(gl.getUniformLocation(program, "uFocus"), this.focusX.value, this.focusY.value);
-    } else if (progKey === "wake") {
-      gl.uniform2f(gl.getUniformLocation(program, "uFocus"), this.focusX.value, this.focusY.value);
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor0"),
+        pal.primary.r,
+        pal.primary.g,
+        pal.primary.b,
+      );
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor1"),
+        pal.secondary.r,
+        pal.secondary.g,
+        pal.secondary.b,
+      );
+      gl.uniform3f(gl.getUniformLocation(prog, "uColor2"), pal.warm.r, pal.warm.g, pal.warm.b);
+    } else if (this.mode === "ripple") {
+      gl.uniform1f(gl.getUniformLocation(prog, "uRipple"), this.ripple.value);
+      gl.uniform2f(gl.getUniformLocation(prog, "uFocus"), fx, fy);
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor0"),
+        pal.primary.r,
+        pal.primary.g,
+        pal.primary.b,
+      );
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor1"),
+        pal.secondary.r,
+        pal.secondary.g,
+        pal.secondary.b,
+      );
+    } else if (this.mode === "lens") {
+      gl.uniform2f(gl.getUniformLocation(prog, "uFocus"), fx, fy);
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor0"),
+        pal.primary.r,
+        pal.primary.g,
+        pal.primary.b,
+      );
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor1"),
+        pal.secondary.r,
+        pal.secondary.g,
+        pal.secondary.b,
+      );
+    } else if (this.mode === "wake") {
+      gl.uniform2f(gl.getUniformLocation(prog, "uFocus"), fx, fy);
       gl.uniform2f(
-        gl.getUniformLocation(program, "uVelocity"),
+        gl.getUniformLocation(prog, "uVelocity"),
         this.focusX.velocity,
         this.focusY.velocity,
       );
-    } else if (progKey === "spectrum") {
-      gl.uniform3f(gl.getUniformLocation(program, "uColor2"), c2.r, c2.g, c2.b);
-      gl.uniform3f(gl.getUniformLocation(program, "uColor3"), c3.r, c3.g, c3.b);
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor0"),
+        pal.primary.r,
+        pal.primary.g,
+        pal.primary.b,
+      );
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor1"),
+        pal.secondary.r,
+        pal.secondary.g,
+        pal.secondary.b,
+      );
+    } else if (this.mode === "spectrum") {
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor0"),
+        pal.primary.r,
+        pal.primary.g,
+        pal.primary.b,
+      );
+      gl.uniform3f(
+        gl.getUniformLocation(prog, "uColor1"),
+        pal.secondary.r,
+        pal.secondary.g,
+        pal.secondary.b,
+      );
+      gl.uniform3f(gl.getUniformLocation(prog, "uColor2"), pal.warm.r, pal.warm.g, pal.warm.b);
+      gl.uniform3f(gl.getUniformLocation(prog, "uColor3"), pal.error.r, pal.error.g, pal.error.b);
     }
 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  destroy(): void {
+    this.ro.disconnect();
+    this.unsubTheme();
+  }
+}
+
+export interface MountSurfaceOptions {
+  mode?: OpticalSurfaceMode;
+  gain?: number;
+  param?: number;
+  vignette?: boolean;
+  restFocus?: [number, number];
+  rippleOnClick?: boolean;
+}
+
+/** Attaches a reactive Dichroic optical surface to any HTML container. */
+export function mountOpticalSurface(
+  container: HTMLElement,
+  options: MountSurfaceOptions = {},
+): { surface: OpticalSurface; destroy: () => void } {
+  container.classList.add("dichroic-surface-host");
+
+  let canvas = container.querySelector<HTMLCanvasElement>(":scope > .dichroic-surface-canvas");
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.className = "dichroic-surface-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    container.prepend(canvas);
+  }
+
+  const mode = options.mode ?? "field";
+  const [restX, restY] = options.restFocus ?? [0.5, 0.5];
+  const surface = new OpticalSurface(canvas);
+  surface.setMode(mode, false);
+  surface.setChromaGain(options.gain ?? (mode === "lens" ? 0.24 : mode === "ripple" ? 0.28 : 0.65));
+  surface.setParam(options.param ?? (mode === "spectrum" ? 0.42 : 0.82));
+  surface.setVignette(Boolean(options.vignette));
+  surface.setFocus(restX, restY);
+
+  const reactiveEls = [...container.querySelectorAll<HTMLElement>("[data-dichroic-reactive]")];
+
+  const onMove = (e: PointerEvent) => {
+    if (prefersReducedMotion()) return;
+    const rect = container.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
+
+    if (mode === "spectrum") {
+      surface.setParam(x);
+    } else {
+      surface.setFocus(x, y);
+      surface.setProximity(0.95);
+    }
+
+    for (const el of reactiveEls) {
+      const r = el.getBoundingClientRect();
+      const cx = (r.left + r.width * 0.5 - rect.left) / Math.max(rect.width, 1);
+      const cy = (r.top + r.height * 0.5 - rect.top) / Math.max(rect.height, 1);
+      const dist = Math.hypot(x - cx, y - cy);
+      const prox = Math.max(0, 1 - dist * 1.6);
+      el.style.setProperty("--dichroic-proximity", prox.toFixed(3));
+    }
+  };
+
+  const onDown = (e: PointerEvent) => {
+    if (options.rippleOnClick === false) return;
+    const rect = container.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    surface.triggerRipple(x, y);
+  };
+
+  const onLeave = () => {
+    if (mode === "spectrum") {
+      surface.setParam(options.param ?? 0.42);
+    } else {
+      surface.setFocus(restX, restY);
+      surface.setProximity(0.35);
+    }
+    for (const el of reactiveEls) {
+      el.style.setProperty("--dichroic-proximity", "0");
+    }
+  };
+
+  container.addEventListener("pointermove", onMove);
+  container.addEventListener("pointerdown", onDown);
+  container.addEventListener("pointerleave", onLeave);
+
+  return {
+    surface,
+    destroy: () => {
+      container.removeEventListener("pointermove", onMove);
+      container.removeEventListener("pointerdown", onDown);
+      container.removeEventListener("pointerleave", onLeave);
+      surface.destroy();
+    },
+  };
+}
+
+/** `<dichroic-surface mode="lens|wake|ripple|field|spectrum" gain="0.35">` */
+export class DichroicSurface extends HTMLElement {
+  private handle: ReturnType<typeof mountOpticalSurface> | null = null;
+
+  connectedCallback(): void {
+    if (this.handle) return;
+    const mode = (this.getAttribute("mode") as OpticalSurfaceMode) || "field";
+    const gainAttr = this.getAttribute("gain");
+    const gain = gainAttr !== null ? Number(gainAttr) : undefined;
+    const vignette = this.hasAttribute("vignette");
+    this.handle = mountOpticalSurface(this, { mode, gain, vignette });
+  }
+
+  disconnectedCallback(): void {
+    this.handle?.destroy();
+    this.handle = null;
+  }
+}
+
+export function registerDichroicSurface(): void {
+  if (!customElements.get("dichroic-surface")) {
+    customElements.define("dichroic-surface", DichroicSurface);
   }
 }
