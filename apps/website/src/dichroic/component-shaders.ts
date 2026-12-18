@@ -162,7 +162,7 @@ void main() {
   float ring = exp(-pow((rDist - waveR) / max(band, 1.0), 2.0));
   float amp = (1.0 - smoothstep(0.55, 1.0, uRipple)) * smoothstep(0.0, 0.06, uRipple);
 
-  float shapeEnergy = 0.42 + uHover * 0.22 + uProgress * 0.62 + shapeRim * (0.28 + uProgress * 0.34);
+  float shapeEnergy = 0.92 + uHover * 0.24 + uProgress * 0.42 + shapeRim * (0.32 + uProgress * 0.30);
   float energy = (shapeEnergy + ring * amp * 1.1) * 0.5;
   float core = (0.12 + uProgress * 0.18 + shapeRim * 0.24 + ring * amp * 0.24) * 0.5;
 

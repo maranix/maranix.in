@@ -36,6 +36,11 @@ export function toggleTheme(): ThemeMode {
 export function initTheme(): ThemeMode {
   let initial: ThemeMode = darkMedia.matches ? "dark" : "light";
   try {
+    const param = new URLSearchParams(window.location.search).get("theme");
+    if (param === "dark" || param === "light") {
+      setTheme(param, false);
+      return param;
+    }
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === "dark" || saved === "light") initial = saved;
   } catch {

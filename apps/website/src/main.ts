@@ -1,9 +1,9 @@
 import { registerPortfolioPhotos } from "./components/portfolio-photos";
 import { registerPortfolioProjects } from "./components/portfolio-projects";
-import { EDUCATION, EXPERIENCE, SKILLS } from "./data/portfolio";
+import { EXPERIENCE, type ExperienceItem } from "./data/portfolio";
 import { mountLensToggle } from "./dichroic/component-shaders";
 import { registerDichroicElements, syncAllDichroicElements } from "./dichroic/elements";
-import { OpticalStageCanvas } from "./dichroic/light-field-shader";
+import { OpticalStageCanvas, type OpticalStageMode } from "./dichroic/light-field-shader";
 import { bindMassElement } from "./dichroic/spring";
 import { initTheme, onThemeChange, setTheme } from "./dichroic/theme";
 
@@ -12,35 +12,92 @@ registerDichroicElements();
 registerPortfolioProjects();
 registerPortfolioPhotos();
 
-// 1. Hero Variable-Mass Headline (bold at rest, swells on hover)
-const heroTitle = document.getElementById("hero-title");
-if (heroTitle) {
-  const mass = bindMassElement(heroTitle, { w0: 820, w1: 900, d0: 110, d1: 124 });
-  heroTitle.addEventListener("pointerenter", () => mass.setActive(true));
-  heroTitle.addEventListener("pointerleave", () => mass.setActive(false));
+// 1. Mega Name Variable-Mass Hover
+const heroName = document.getElementById("hero-name");
+if (heroName) {
+  const mass = bindMassElement(heroName, { w0: 820, w1: 900, d0: 112, d1: 124 });
+  heroName.addEventListener("pointerenter", () => mass.setActive(true));
+  heroName.addEventListener("pointerleave", () => mass.setActive(false));
 }
 
-// 2. Hero Seamless Optical Aura (real Dichroic OpticalStageCanvas)
-const opticalCanvas = document.getElementById("hero-optical-canvas") as HTMLCanvasElement | null;
-if (opticalCanvas) {
-  const stage = new OpticalStageCanvas(opticalCanvas);
-  stage.setMode("field");
-  stage.setChromaGain(0.58);
-  stage.setFocus(0.76, 0.36);
+// 2. Unified Dichroic Optical Title Plates (Some Works, Work Experience, Tools, Photos)
+document.querySelectorAll<HTMLElement>(".optical-plate[data-optical-mode]").forEach((plate) => {
+  const canvas = plate.querySelector<HTMLCanvasElement>(".optical-plate-canvas");
+  if (!canvas) return;
 
-  const heroSection = opticalCanvas.closest<HTMLElement>(".hero");
-  heroSection?.addEventListener("pointermove", (e) => {
-    const rect = opticalCanvas.getBoundingClientRect();
+  const mode = (plate.dataset.opticalMode as OpticalStageMode) || "lens";
+  const stage = new OpticalStageCanvas(canvas);
+  stage.setMode(mode);
+  const baseGain = mode === "lens" ? 0.24 : mode === "spectrum" ? 0.48 : 0.7;
+  stage.setChromaGain(baseGain);
+  stage.setParam(mode === "spectrum" ? 0.42 : mode === "lens" ? 0.78 : 0.85);
+  stage.setFocus(0.5, 0.5);
+
+  plate.addEventListener("pointermove", (e) => {
+    const rect = plate.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    if (mode === "spectrum") {
+      stage.setParam(x);
+    } else {
+      stage.setFocus(x, y);
+      stage.setProximity(1);
+    }
+  });
+
+  plate.addEventListener("pointerdown", (e) => {
+    const rect = plate.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    stage.triggerRipple(x, y);
+  });
+
+  plate.addEventListener("pointerleave", () => {
+    if (mode === "spectrum") {
+      stage.setParam(0.42);
+    } else {
+      stage.setFocus(0.5, 0.5);
+      stage.setProximity(0.4);
+    }
+  });
+});
+
+// 2b. Full-Bleed Ripple Shaders for Header+Hero and Footer (bound to buttons & theme toggle)
+function mountBandRipple(bandId: string, canvasId: string, restX: number, restY: number) {
+  const bandEl = document.getElementById(bandId);
+  const canvasEl = document.getElementById(canvasId) as HTMLCanvasElement | null;
+  if (!bandEl || !canvasEl) return;
+
+  const stage = new OpticalStageCanvas(canvasEl);
+  stage.setMode("ripple", false);
+  stage.setChromaGain(0.28);
+  stage.setParam(0.85);
+  stage.setFocus(restX, restY);
+
+  bandEl.addEventListener("pointermove", (e) => {
+    const rect = bandEl.getBoundingClientRect();
     const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
     const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
     stage.setFocus(x, y);
     stage.setProximity(0.85);
   });
-  heroSection?.addEventListener("pointerleave", () => {
-    stage.setFocus(0.76, 0.36);
+
+  // Fires on any click/tap inside the band, including theme toggle & dichroic-button
+  bandEl.addEventListener("pointerdown", (e) => {
+    const rect = bandEl.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / Math.max(rect.width, 1);
+    const y = (e.clientY - rect.top) / Math.max(rect.height, 1);
+    stage.triggerRipple(x, y);
+  });
+
+  bandEl.addEventListener("pointerleave", () => {
+    stage.setFocus(restX, restY);
     stage.setProximity(0.35);
   });
 }
+
+mountBandRipple("hero-stage", "hero-ripple-canvas", 0.68, 0.36);
+mountBandRipple("contact", "footer-ripple-canvas", 0.72, 0.42);
 
 // 3. Theme Toggle (real Dichroic mountLensToggle)
 const themeBtn = document.getElementById("theme-toggle") as HTMLButtonElement | null;
@@ -82,93 +139,79 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// 5. Populate Experience, Skills & Education
-const expRoot = document.getElementById("experience-list");
-if (expRoot) {
-  expRoot.innerHTML = "";
+// 5. Populate Work Experience (all 3 entries cleanly stacked)
+function createExperienceBlock(item: ExperienceItem): HTMLElement {
+  const block = document.createElement("article");
+  block.className = "exp-entry";
+
+  const left = document.createElement("div");
+  left.className = "exp-entry-left";
+
+  const company = document.createElement("h3");
+  company.className = "exp-company";
+  company.textContent = item.company;
+
+  const role = document.createElement("p");
+  role.className = "exp-role";
+  role.textContent = item.role;
+
+  const period = document.createElement("span");
+  period.className = "exp-period tabular";
+  period.textContent = `(${item.period})`;
+
+  left.append(company, role, period);
+
+  const right = document.createElement("p");
+  right.className = "exp-summary";
+  right.textContent = item.highlights.slice(0, 2).join(" ");
+
+  block.append(left, right);
+  return block;
+}
+
+const expList = document.getElementById("exp-list");
+if (expList) {
   for (const item of EXPERIENCE) {
-    const block = document.createElement("article");
-    block.className = "exp-row";
+    expList.appendChild(createExperienceBlock(item));
+  }
+}
 
-    const head = document.createElement("div");
-    head.className = "exp-head";
+// 6. Tools & Technologies Cloud (with Dichroic color-accented ✳)
+const TOOLS = [
+  "Dart",
+  "Flutter",
+  "TypeScript",
+  "Jetpack Compose",
+  "SwiftUI",
+  "React Native",
+  "GraphQL",
+  "Firebase",
+  "AWS",
+  "Dart Analysis Server",
+  "Sentry",
+  "Mixpanel",
+  "Git",
+];
 
-    const company = document.createElement("h3");
-    company.className = "exp-company";
-    company.textContent = item.company;
+const toolsCloud = document.getElementById("tools-cloud");
+if (toolsCloud) {
+  TOOLS.forEach((tool, i) => {
+    const item = document.createElement("span");
+    item.className = "tool-word";
+    item.textContent = tool;
+    toolsCloud.appendChild(item);
 
-    const period = document.createElement("span");
-    period.className = "eyebrow tabular";
-    period.textContent = `${item.period} · ${item.location}`;
-
-    head.append(company, period);
-
-    const role = document.createElement("p");
-    role.className = "exp-role";
-    role.textContent = item.role;
-
-    const list = document.createElement("ul");
-    list.className = "exp-bullets";
-    for (const h of item.highlights) {
-      const li = document.createElement("li");
-      li.textContent = h;
-      list.appendChild(li);
+    if (i < TOOLS.length - 1) {
+      const sep = document.createElement("span");
+      sep.className = `tool-sep tool-sep--${["primary", "secondary", "warm"][i % 3]}`;
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "✳";
+      toolsCloud.appendChild(sep);
     }
-
-    block.append(head, role, list);
-    expRoot.appendChild(block);
-  }
+  });
 }
 
-const skillsRoot = document.getElementById("skills-list");
-if (skillsRoot) {
-  skillsRoot.innerHTML = "";
-  for (const group of SKILLS) {
-    const row = document.createElement("div");
-    const label = document.createElement("h3");
-    label.className = "skill-label";
-    label.textContent = group.label;
-
-    const pills = document.createElement("div");
-    pills.className = "skill-pills";
-    for (const skill of group.items) {
-      const pill = document.createElement("span");
-      pill.className = "skill-tag";
-      pill.textContent = skill;
-      pills.appendChild(pill);
-    }
-
-    row.append(label, pills);
-    skillsRoot.appendChild(row);
-  }
-}
-
-const eduRoot = document.getElementById("education-list");
-if (eduRoot) {
-  eduRoot.innerHTML = "";
-  for (const edu of EDUCATION) {
-    const row = document.createElement("div");
-    const degree = document.createElement("h3");
-    degree.className = "edu-degree";
-    degree.textContent = edu.degree;
-
-    const school = document.createElement("p");
-    school.className = "edu-school";
-    school.textContent = `${edu.school} · ${edu.year}`;
-
-    row.append(degree, school);
-    eduRoot.appendChild(row);
-  }
-}
-
-const footerTitle = document.getElementById("footer-title");
-if (footerTitle) {
-  const mass = bindMassElement(footerTitle, { w0: 740, w1: 880, d0: 102, d1: 120 });
-  footerTitle.addEventListener("pointerenter", () => mass.setActive(true));
-  footerTitle.addEventListener("pointerleave", () => mass.setActive(false));
-}
-
-// 6. Scroll Reveal Fallback for browsers without animation-timeline: view()
+// 7. Scroll Reveal Fallback
 if (
   !CSS.supports("(animation-timeline: view()) and (animation-range: entry)") &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches

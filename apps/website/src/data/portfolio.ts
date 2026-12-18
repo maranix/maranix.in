@@ -89,18 +89,6 @@ export const PROJECTS: ProjectItem[] = [
     href: "https://github.com/maranix",
     hrefLabel: "View on GitHub",
   },
-  {
-    id: "twin",
-    title: "Twin",
-    year: "2025",
-    category: "mobile",
-    tagline: "AI Fashion Discovery & Virtual Try-On",
-    summary:
-      "Shipped a production iOS consumer app featuring AI virtual try-on, natural-language fashion discovery, and real-time outfit generation. Optimized media feeds via aggressive image caching, reusable components, and Sentry, Mixpanel, and Firebase telemetry.",
-    metrics: ["Production iOS", "60 FPS feeds", "Virtual Try-On"],
-    stack: ["Flutter", "Dart", "Firebase", "Sentry", "Mixpanel"],
-    accent: "primary",
-  },
 ];
 
 export const EXPERIENCE: ExperienceItem[] = [

@@ -1,158 +1,76 @@
-import { PROJECTS, type ProjectCategory, type ProjectItem } from "../data/portfolio";
+import { PROJECTS, type ProjectItem } from "../data/portfolio";
 import { syncAllDichroicElements } from "../dichroic/elements";
 import { bindMassElement } from "../dichroic/spring";
 
-const CATEGORIES: { value: ProjectCategory; label: string }[] = [
-  { value: "all", label: "All Work" },
-  { value: "systems", label: "Systems & Tooling" },
-  { value: "mobile", label: "Mobile Apps" },
-  { value: "design", label: "Design Systems" },
-];
-
 export class PortfolioProjects extends HTMLElement {
   private mounted = false;
-  private activeCategory: ProjectCategory = "all";
-  private expandedId: string | null = PROJECTS[0]?.id ?? null;
-  private listEl!: HTMLDivElement;
+  private expandedId: string | null = null;
 
   connectedCallback(): void {
     if (this.mounted) return;
     this.mounted = true;
+    this.render();
+  }
 
-    const header = document.createElement("div");
-    header.className = "section-head section-head--split";
+  private render(): void {
+    this.innerHTML = "";
+    const list = document.createElement("div");
+    list.className = "editorial-work-list";
 
-    const left = document.createElement("div");
-    const kicker = document.createElement("span");
-    kicker.className = "eyebrow";
-    kicker.textContent = "01 · SELECTED WORK";
-
-    const title = document.createElement("h2");
-    title.className = "mass-section-title";
-    title.textContent = "Systems, Tooling & Products.";
-    left.append(kicker, title);
-
-    const filters = document.createElement("div");
-    filters.className = "comp-chip-row";
-    filters.setAttribute("data-chip-group", "");
-    filters.setAttribute("role", "group");
-    filters.setAttribute("aria-label", "Filter projects by category");
-
-    for (const cat of CATEGORIES) {
-      const chip = document.createElement("dichroic-chip");
-      chip.setAttribute("data-category", cat.value);
-      if (cat.value === this.activeCategory) chip.setAttribute("active", "");
-      chip.textContent = cat.label;
-      filters.appendChild(chip);
+    for (const project of PROJECTS) {
+      list.appendChild(this.createRow(project));
     }
 
-    header.append(left, filters);
+    // External link rows matching reference layout ("More on GitHub ↗", "More on Dichroic ↗")
+    list.appendChild(this.createLinkRow("More on", "GitHub", "https://github.com/maranix"));
+    list.appendChild(
+      this.createLinkRow("Design System", "Dichroic", "https://dichroic.maranix.in"),
+    );
 
-    filters.addEventListener("change", (e) => {
-      const chip = (e.target as HTMLElement).closest("dichroic-chip");
-      const next = chip?.getAttribute("data-category") as ProjectCategory | null;
-      if (!next || next === this.activeCategory) return;
-      this.activeCategory = next;
-
-      const filtered =
-        this.activeCategory === "all"
-          ? PROJECTS
-          : PROJECTS.filter((p) => p.category === this.activeCategory);
-      if (filtered.length > 0 && !filtered.some((p) => p.id === this.expandedId)) {
-        this.expandedId = filtered[0].id;
-      }
-
-      const update = () => {
-        this.renderProjects();
-        requestAnimationFrame(syncAllDichroicElements);
-      };
-
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if ("startViewTransition" in document && !prefersReduced) {
-        (
-          document as Document & { startViewTransition: (cb: () => void) => void }
-        ).startViewTransition(update);
-      } else {
-        update();
-      }
-    });
-
-    this.listEl = document.createElement("div");
-    this.listEl.className = "work-list";
-
-    this.append(header, this.listEl);
-    this.renderProjects();
+    this.appendChild(list);
   }
 
-  private renderProjects(): void {
-    this.listEl.innerHTML = "";
-    const filtered =
-      this.activeCategory === "all"
-        ? PROJECTS
-        : PROJECTS.filter((p) => p.category === this.activeCategory);
-
-    filtered.forEach((project, idx) => {
-      this.listEl.appendChild(this.createProjectRow(project, idx));
-    });
-  }
-
-  private createProjectRow(project: ProjectItem, index: number): HTMLElement {
+  private createRow(project: ProjectItem): HTMLElement {
     const isExpanded = this.expandedId === project.id;
-    const article = document.createElement("article");
-    article.className = `work-row${isExpanded ? " is-expanded" : ""}`;
-    article.style.viewTransitionName = `work-${project.id}`;
+    const item = document.createElement("article");
+    item.className = `editorial-work-item${isExpanded ? " is-expanded" : ""}`;
+    item.style.viewTransitionName = `ework-${project.id}`;
 
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "work-trigger";
-    trigger.setAttribute("aria-expanded", String(isExpanded));
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "editorial-work-btn";
+    btn.setAttribute("aria-expanded", String(isExpanded));
 
     const left = document.createElement("div");
-    left.className = "work-trigger-left";
-
-    const num = document.createElement("span");
-    num.className = `work-index work-index--${project.accent}`;
-    num.textContent = String(index + 1).padStart(2, "0");
-
-    const titleWrap = document.createElement("div");
-    const titleEl = document.createElement("h3");
-    titleEl.className = "work-title";
-    titleEl.textContent = project.title;
-
-    const tagline = document.createElement("p");
-    tagline.className = "work-tagline";
-    tagline.textContent = project.tagline;
-    titleWrap.append(titleEl, tagline);
-
-    left.append(num, titleWrap);
-
-    const right = document.createElement("div");
-    right.className = "work-trigger-right";
+    left.className = "editorial-work-left";
 
     const year = document.createElement("span");
-    year.className = "eyebrow tabular";
+    year.className = "editorial-year tabular";
     year.textContent = project.year;
 
-    const chevron = document.createElement("span");
-    chevron.className = "work-chevron";
-    chevron.setAttribute("aria-hidden", "true");
-    chevron.textContent = isExpanded ? "−" : "+";
+    const title = document.createElement("h3");
+    title.className = "editorial-work-title";
+    title.textContent = project.title;
 
-    right.append(year, chevron);
-    trigger.append(left, right);
+    left.append(year, title);
 
-    const mass = bindMassElement(titleEl, { w0: 760, w1: 900, d0: 102, d1: 120 });
+    const right = document.createElement("p");
+    right.className = "editorial-work-desc";
+    right.textContent = project.tagline;
+
+    btn.append(left, right);
+
+    const mass = bindMassElement(title, { w0: 660, w1: 860, d0: 98, d1: 116 });
     mass.setActive(isExpanded);
-    article.addEventListener("pointerenter", () => mass.setActive(true));
-    article.addEventListener("pointerleave", () => {
+    item.addEventListener("pointerenter", () => mass.setActive(true));
+    item.addEventListener("pointerleave", () => {
       if (this.expandedId !== project.id) mass.setActive(false);
     });
 
-    trigger.addEventListener("click", () => {
-      const nextExpanded = this.expandedId === project.id ? null : project.id;
-      this.expandedId = nextExpanded;
+    btn.addEventListener("click", () => {
+      this.expandedId = this.expandedId === project.id ? null : project.id;
       const update = () => {
-        this.renderProjects();
+        this.render();
         requestAnimationFrame(syncAllDichroicElements);
       };
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -165,49 +83,72 @@ export class PortfolioProjects extends HTMLElement {
       }
     });
 
-    article.appendChild(trigger);
+    item.appendChild(btn);
 
     if (isExpanded) {
       const details = document.createElement("div");
-      details.className = "work-details";
+      details.className = "editorial-work-details";
 
       const summary = document.createElement("p");
-      summary.className = "mass-body work-summary";
+      summary.className = "mass-body";
       summary.textContent = project.summary;
 
-      const footer = document.createElement("div");
-      footer.className = "work-footer";
+      const metaRow = document.createElement("div");
+      metaRow.className = "editorial-work-meta";
 
-      const metaCol = document.createElement("div");
-      metaCol.className = "work-meta-pills";
-      for (const m of project.metrics) {
-        const pill = document.createElement("span");
-        pill.className = "skill-tag";
-        pill.textContent = m;
-        metaCol.appendChild(pill);
-      }
-      for (const s of project.stack) {
-        const pill = document.createElement("span");
-        pill.className = "skill-tag";
-        pill.textContent = s;
-        metaCol.appendChild(pill);
-      }
-      footer.appendChild(metaCol);
+      const tags = document.createElement("span");
+      tags.className = "editorial-tags tabular";
+      tags.textContent = [...project.metrics, ...project.stack].join(" · ");
+      metaRow.appendChild(tags);
 
       if (project.href && project.hrefLabel) {
-        const btn = document.createElement("dichroic-button");
-        btn.setAttribute("variant", "secondary");
-        btn.setAttribute("data-href", project.href);
-        btn.setAttribute("data-external", "true");
-        btn.textContent = `${project.hrefLabel} ↗`;
-        footer.appendChild(btn);
+        const link = document.createElement("a");
+        link.className = "inline-work-link";
+        link.href = project.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `${project.hrefLabel} ↗`;
+        metaRow.appendChild(link);
       }
 
-      details.append(summary, footer);
-      article.appendChild(details);
+      details.append(summary, metaRow);
+      item.appendChild(details);
     }
 
-    return article;
+    return item;
+  }
+
+  private createLinkRow(kicker: string, label: string, href: string): HTMLElement {
+    const a = document.createElement("a");
+    a.className = "editorial-link-row";
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+
+    const left = document.createElement("div");
+    left.className = "editorial-work-left";
+
+    const sub = document.createElement("span");
+    sub.className = "editorial-year";
+    sub.textContent = kicker;
+
+    const title = document.createElement("span");
+    title.className = "editorial-work-title";
+    title.textContent = label;
+
+    left.append(sub, title);
+
+    const arrow = document.createElement("span");
+    arrow.className = "big-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+
+    const mass = bindMassElement(title, { w0: 660, w1: 860, d0: 98, d1: 116 });
+    a.addEventListener("pointerenter", () => mass.setActive(true));
+    a.addEventListener("pointerleave", () => mass.setActive(false));
+
+    a.append(left, arrow);
+    return a;
   }
 
   disconnectedCallback(): void {

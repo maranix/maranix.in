@@ -46,9 +46,7 @@ vec3 oklabToLinSrgb(vec3 c) {
 }
 
 float edgeVignette(vec2 res) {
-  vec2 norm = (gl_FragCoord.xy / max(res, vec2(1.0))) * 2.0 - 1.0;
-  float edgeDist = length(max(abs(norm) - vec2(0.76), 0.0)) / 0.24;
-  return 1.0 - smoothstep(0.0, 1.0, edgeDist);
+  return 1.0 + res.x * 0.0;
 }
 
 vec3 applyPolarity(vec3 baseLin, vec3 avgLab, float energy, float core) {
@@ -354,7 +352,7 @@ export class OpticalStageCanvas {
   private focusY = new SpringValue(0.46, 14, 0.76);
   private proximity = new SpringValue(0.35, 16, 0.68);
   private modeBlend = new SpringValue(0, 15, 0.75);
-  private ripple = new SpringValue(0.35, 6.5, 0.95);
+  private ripple = new SpringValue(1.0, 6.5, 0.95);
   private motionScheduled = false;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -424,7 +422,7 @@ export class OpticalStageCanvas {
     });
   }
 
-  setMode(mode: OpticalStageMode): void {
+  setMode(mode: OpticalStageMode, trigger = true): void {
     this.mode = mode;
     if (mode === "field" || mode === "cohesion") {
       this.modeBlend.setTarget(mode === "cohesion" ? 1 : 0);
@@ -433,7 +431,7 @@ export class OpticalStageCanvas {
       this.focusX.setTarget(0.5, true);
       this.focusY.setTarget(0.5, true);
     }
-    if (mode === "ripple") {
+    if (mode === "ripple" && trigger) {
       this.triggerRipple(0.5, 0.5);
     }
     this.ensureAnimating();

@@ -11,18 +11,26 @@ export class PortfolioPhotos extends HTMLElement {
     const photos = getCuratedPhotos(5);
     const total = getTotalPhotoCount();
 
-    const header = document.createElement("div");
-    header.className = "section-head section-head--split";
+    const plate = document.createElement("div");
+    plate.className = "optical-plate optical-plate--banner";
+    plate.setAttribute("data-optical-mode", "field");
 
-    const left = document.createElement("div");
-    const kicker = document.createElement("span");
-    kicker.className = "eyebrow";
-    kicker.textContent = `03 · PHOTOGRAPHY · ${total} FRAMES`;
+    const canvas = document.createElement("canvas");
+    canvas.className = "optical-plate-canvas";
+    canvas.setAttribute("aria-hidden", "true");
 
     const title = document.createElement("h2");
-    title.className = "mass-section-title";
-    title.textContent = "Through the Lens.";
-    left.append(kicker, title);
+    title.className = "optical-plate-title";
+    title.textContent = "Through the Lens";
+
+    plate.append(canvas, title);
+
+    const subbar = document.createElement("div");
+    subbar.className = "photos-subbar";
+
+    const count = document.createElement("span");
+    count.className = "eyebrow tabular";
+    count.textContent = `PHOTOGRAPHY · ${total} FRAMES`;
 
     const cta = document.createElement("dichroic-button");
     cta.setAttribute("variant", "primary");
@@ -30,7 +38,7 @@ export class PortfolioPhotos extends HTMLElement {
     cta.setAttribute("data-external", "true");
     cta.textContent = "Open Photos Gallery ↗";
 
-    header.append(left, cta);
+    subbar.append(count, cta);
 
     const strip = document.createElement("div");
     strip.className = "photo-bento";
@@ -57,7 +65,7 @@ export class PortfolioPhotos extends HTMLElement {
       strip.appendChild(link);
     });
 
-    this.append(header, strip);
+    this.append(plate, subbar, strip);
   }
 
   disconnectedCallback(): void {
