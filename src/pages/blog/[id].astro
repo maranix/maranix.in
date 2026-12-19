@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry, render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 
@@ -14,7 +14,9 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
-const correspondingProject = await getEntry("project", entry.id);
+const correspondingProject = (await getCollection("project")).find(
+  (p) => p.id === entry.id,
+);
 
 const formattedDate = entry.data.date.toLocaleDateString("en-US", {
   year: "numeric",
