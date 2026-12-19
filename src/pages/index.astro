@@ -12,11 +12,12 @@ const featuredPosts = allPosts
 
 const allProjects = await getCollection("project");
 const featuredProjectIds = [
+    "circuitry",
+    "noct",
+    "path-manager",
+    "mobile-development-skills",
     "daxle",
-    "aarnote",
     "analyzer-kit-annotation",
-    "build-runner-hook",
-    "http-toolkit",
 ];
 const featuredProjects = allProjects
     .filter((p) => featuredProjectIds.includes(p.id))
@@ -175,9 +176,21 @@ const featuredProjects = allProjects
 
     .project-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        grid-template-columns: repeat(3, 1fr);
         gap: 3rem;
         margin-bottom: 8rem;
+    }
+
+    @media (max-width: 1024px) {
+        .project-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .project-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     .blog-list {
