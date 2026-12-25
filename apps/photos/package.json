@@ -18,6 +18,7 @@
     "@solidjs/vite-plugin": "^3.0.1",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "wrangler": "catalog:"
   }
 }

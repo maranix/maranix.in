@@ -10,6 +10,7 @@ catalog:
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@1.2.0
   vite-plus: 1.2.0
+  wrangler: ^4.177.0
 overrides:
   vite@*: "catalog:"
 peerDependencyRules:
@@ -21,3 +22,7 @@ minimumReleaseAgeExclude:
   - "@solidjs/signals@2.0.4"
   - "@solidjs/web@2.0.4"
   - solid-js@2.0.4
+
+allowBuilds:
+  esbuild: true
+  workerd: true
