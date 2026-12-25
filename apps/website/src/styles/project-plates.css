@@ -1,0 +1,723 @@
+/* Interactive engineering plates for portfolio project spreads.
+ * Uses local Dichroic spacing (--s-*), concentric radii (--r-*), and type tokens (--t-*).
+ * Scoped to Obsidian (.work-spread) and Warm Limestone (.work-spread--stone) polarity.
+ * All semantic spot ink tokens clear >= 4.5:1 contrast on their respective plate surfaces.
+ */
+
+.work-spread {
+  --pl-canvas: #0f1116;
+  --pl-card: #161922;
+  --pl-card-elev: #1d212d;
+  --pl-dot: rgba(243, 241, 235, 0.085);
+  --pl-border: rgba(243, 241, 235, 0.16);
+  --pl-border-strong: rgba(243, 241, 235, 0.3);
+  --pl-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 64px -38px rgba(0, 0, 0, 0.8);
+
+  --pl-cobalt: #7cb7ff;
+  --pl-cobalt-bg: rgba(124, 183, 255, 0.12);
+  --pl-emerald: #5ee0a8;
+  --pl-emerald-bg: rgba(94, 224, 168, 0.11);
+  --pl-amber: #f7c25c;
+  --pl-amber-bg: rgba(247, 194, 92, 0.12);
+  --pl-crimson: #ff828c;
+  --pl-crimson-bg: rgba(255, 130, 140, 0.12);
+  --pl-muted: #9aa1b2;
+  --pl-soft: #cfd4e0;
+  --pl-pill-bg: rgba(243, 241, 235, 0.055);
+  --pl-edge-idle: rgba(243, 241, 235, 0.28);
+}
+
+.work-spread--stone {
+  --pl-canvas: #efede6;
+  --pl-card: #faf9f5;
+  --pl-card-elev: #ffffff;
+  --pl-dot: rgba(11, 12, 14, 0.09);
+  --pl-border: rgba(11, 12, 14, 0.16);
+  --pl-border-strong: rgba(11, 12, 14, 0.34);
+  --pl-shadow: 0 24px 56px -34px rgba(11, 12, 14, 0.22), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+
+  --pl-cobalt: #1346b8;
+  --pl-cobalt-bg: rgba(19, 70, 184, 0.085);
+  --pl-emerald: #0b6b3e;
+  --pl-emerald-bg: rgba(11, 107, 62, 0.09);
+  --pl-amber: #8a4b00;
+  --pl-amber-bg: rgba(138, 75, 0, 0.09);
+  --pl-crimson: #b01f2b;
+  --pl-crimson-bg: rgba(176, 31, 43, 0.09);
+  --pl-muted: #525663;
+  --pl-soft: #262932;
+  --pl-pill-bg: rgba(11, 12, 14, 0.045);
+  --pl-edge-idle: rgba(11, 12, 14, 0.3);
+}
+
+/* ---------- Plate Outer Frame (Concentric: --r-surface - --s-base = --r-control) ---------- */
+.plate {
+  position: relative;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--r-surface);
+  background-color: var(--pl-canvas);
+  background-image: radial-gradient(var(--pl-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+  box-shadow: var(--pl-shadow);
+  padding: var(--s-base);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-base);
+}
+
+/* Subtle registration corners */
+.plate::before,
+.plate::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  border-color: var(--pl-border-strong);
+  border-style: solid;
+}
+
+.plate::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: var(--r-surface);
+}
+
+.plate::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+  border-bottom-right-radius: var(--r-surface);
+}
+
+.plate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-tight) var(--s-base);
+  padding-bottom: var(--s-tight);
+  border-bottom: 1px solid var(--sp-line);
+}
+
+.plate-caption {
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  font-weight: 600;
+  color: var(--sp-ink);
+}
+
+/* ---------- Shared Toolbars, Pills & Readout Strip ---------- */
+.plate-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-tight) var(--s-base);
+}
+
+.phase-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-tight);
+}
+
+.phase-pill {
+  border: 1px solid var(--pl-border);
+  border-radius: var(--r-pill);
+  background: var(--pl-pill-bg);
+  color: var(--pl-soft);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  min-block-size: max(28px, var(--target-min));
+  padding: calc(var(--s-tight) * 0.5) calc(var(--s-tight) * 1.5);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.phase-pill:hover {
+  border-color: var(--pl-border-strong);
+  color: var(--sp-ink);
+}
+
+.phase-pill[aria-pressed="true"] {
+  border-color: var(--sp-ink);
+  background: var(--sp-ink);
+  color: var(--sp-bg);
+  font-weight: 600;
+}
+
+.toolbar-hint {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--pl-muted);
+}
+
+.plate-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-tight) calc(var(--s-tight) * 1.5);
+  padding: calc(var(--s-tight) * 1.25) var(--s-base);
+  border: 1px solid var(--sp-line);
+  border-radius: var(--r-control);
+  background: var(--pl-card);
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  line-height: var(--lh-caption);
+  min-width: 0;
+}
+
+.readout-status {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--s-tight) * 0.25) var(--s-tight);
+  border-radius: var(--r-pill);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+
+.readout-status.is-ok {
+  color: var(--pl-emerald);
+  background: var(--pl-emerald-bg);
+}
+
+.readout-status.is-warn {
+  color: var(--pl-amber);
+  background: var(--pl-amber-bg);
+}
+
+.readout-status.is-err {
+  color: var(--pl-crimson);
+  background: var(--pl-crimson-bg);
+}
+
+.readout-status.is-focus {
+  color: var(--pl-cobalt);
+  background: var(--pl-cobalt-bg);
+}
+
+.readout-text {
+  color: var(--pl-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Circuitry: Interactive DAG Canvas ---------- */
+.dag-studio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-base);
+}
+
+.dag-canvas {
+  position: relative;
+  border: 1px solid var(--sp-line);
+  border-radius: var(--r-control);
+  background: var(--pl-card);
+  padding: var(--s-base);
+  overflow: hidden;
+}
+
+.dag-cycle-note {
+  position: relative;
+  z-index: 2;
+  display: block;
+  margin-top: var(--s-base);
+  padding-top: var(--s-tight);
+  border-top: 1px dashed var(--pl-crimson);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--pl-crimson);
+  text-align: center;
+}
+
+.dag-cycle-note[hidden] {
+  display: none;
+}
+
+.dag-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dag-path {
+  stroke: var(--pl-edge-idle);
+  stroke-width: 1.5;
+  transition:
+    stroke 220ms ease,
+    stroke-width 220ms ease,
+    opacity 220ms ease;
+}
+
+.dag-path.is-lit {
+  stroke: var(--pl-emerald);
+  stroke-width: 2;
+}
+
+.dag-path.is-dispose {
+  stroke: var(--pl-amber);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.dag-path.is-focus {
+  stroke: var(--pl-cobalt);
+  stroke-width: 2.2;
+}
+
+.dag-path.is-cycle-edge {
+  stroke: var(--pl-crimson);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+}
+
+.dag-path.is-hidden {
+  opacity: 0;
+}
+
+.dag-canvas[data-phase="cycle"] .dag-path.is-lit {
+  stroke: var(--pl-crimson);
+}
+
+.dag-arrow-base {
+  fill: var(--pl-edge-idle);
+}
+.dag-arrow-ok {
+  fill: var(--pl-emerald);
+}
+.dag-arrow-cycle {
+  fill: var(--pl-crimson);
+}
+.dag-arrow-dispose {
+  fill: var(--pl-amber);
+}
+.dag-arrow-focus {
+  fill: var(--pl-cobalt);
+}
+
+.dag-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(calc(var(--s-base) * 1.5), 3.6vw, calc(var(--s-base) * 3));
+  align-items: stretch;
+}
+
+.dag-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-tight);
+  min-width: 0;
+}
+
+.dag-col-head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--s-tight) * 0.25);
+  padding-bottom: var(--s-tight);
+  border-bottom: 1px solid var(--sp-line);
+  font-family: var(--font-mono);
+  transition: border-color 220ms ease;
+}
+
+.dag-col.is-wave-active .dag-col-head {
+  border-bottom-color: var(--pl-emerald);
+}
+
+.dag-canvas[data-phase="dispose"] .dag-col.is-wave-active .dag-col-head {
+  border-bottom-color: var(--pl-amber);
+}
+
+.dag-col-title {
+  font-size: var(--t-code);
+  font-weight: 600;
+  color: var(--sp-ink);
+}
+
+.dag-col-sub {
+  font-size: var(--t-micro);
+  color: var(--pl-muted);
+}
+
+.dag-col-nodes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--s-base) * 1.5);
+}
+
+.dag-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--s-tight) * 0.5);
+  padding: calc(var(--s-tight) * 1.25) calc(var(--s-tight) * 1.5);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--r-control);
+  background: var(--pl-card-elev);
+  color: var(--sp-ink);
+  text-align: start;
+  cursor: pointer;
+  min-width: 0;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dag-card:hover {
+  border-color: var(--pl-border-strong);
+  transform: translateY(-1px);
+}
+
+.dag-card-top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-tight);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--pl-muted);
+  max-width: 100%;
+}
+
+.dag-state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid var(--pl-muted);
+  flex-shrink: 0;
+}
+
+.dag-card-badge {
+  overflow-wrap: anywhere;
+}
+
+.dag-card-name {
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  font-weight: 600;
+  line-height: var(--lh-label);
+  overflow-wrap: anywhere;
+}
+
+.dag-card.is-ready {
+  border-color: color-mix(in oklab, var(--pl-emerald) 65%, var(--pl-border));
+}
+.dag-card.is-ready .dag-state-dot {
+  background: var(--pl-emerald);
+  border-color: var(--pl-emerald);
+}
+
+.dag-card.is-running {
+  border-color: var(--pl-cobalt);
+  background: color-mix(in oklab, var(--pl-cobalt) 14%, var(--pl-card-elev));
+}
+.dag-card.is-running .dag-state-dot {
+  background: var(--pl-cobalt);
+  border-color: var(--pl-cobalt);
+}
+
+.dag-card.is-disposed {
+  border-style: dashed;
+  border-color: var(--pl-amber);
+  opacity: 0.78;
+}
+.dag-card.is-disposed .dag-state-dot {
+  border-color: var(--pl-amber);
+  background: transparent;
+}
+
+.dag-card.is-cycle {
+  border-color: var(--pl-crimson);
+  background: color-mix(in oklab, var(--pl-crimson) 14%, var(--pl-card-elev));
+}
+.dag-card.is-cycle .dag-state-dot {
+  background: var(--pl-crimson);
+  border-color: var(--pl-crimson);
+}
+
+.dag-card.is-selected {
+  border-color: var(--pl-cobalt);
+  background: color-mix(in oklab, var(--pl-cobalt) 15%, var(--pl-card-elev));
+}
+.dag-card.is-selected .dag-state-dot {
+  background: var(--pl-cobalt);
+  border-color: var(--pl-cobalt);
+}
+
+.dag-card.is-related {
+  border-color: var(--pl-border-strong);
+}
+
+.dag-card.is-dim {
+  opacity: 0.34;
+}
+
+/* ---------- Analyzer Kit: Annotations Table ---------- */
+.matrix-shell {
+  border: 1px solid var(--pl-border);
+  border-radius: var(--r-control);
+  background: var(--pl-card);
+  overflow-x: auto;
+}
+
+.plate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-code);
+  text-align: start;
+}
+
+.plate-table th,
+.plate-table td {
+  padding: calc(var(--s-tight) * 1.25) var(--s-base);
+  border-bottom: 1px solid var(--sp-line);
+  vertical-align: top;
+}
+
+.plate-table tr:last-child th,
+.plate-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.plate-table thead th {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--pl-muted);
+  background: var(--pl-card-elev);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.plate-table thead th:first-child,
+.plate-table tbody th[scope="row"] {
+  text-align: start;
+}
+
+.cell-mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  font-weight: 600;
+  color: var(--sp-ink);
+  white-space: nowrap;
+}
+
+.cell-mono-sub {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--pl-cobalt);
+  white-space: nowrap;
+}
+
+/* ---------- Path Manager: Native FFI Bridge ---------- */
+.pm-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-base);
+}
+
+.bridge-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-tight);
+}
+
+.bridge-tier {
+  border: 1px solid var(--pl-border);
+  border-radius: var(--r-control);
+  background: var(--pl-card-elev);
+  padding: calc(var(--s-tight) * 1.5) var(--s-base);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--s-tight) * 0.5);
+}
+
+.bridge-tier.is-native {
+  border-color: color-mix(in oklab, var(--pl-cobalt) 55%, var(--pl-border));
+}
+
+.bridge-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+  color: var(--pl-muted);
+}
+
+.bridge-title {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 700;
+  color: var(--sp-ink);
+}
+
+.bridge-sub {
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  color: var(--pl-cobalt);
+  overflow-wrap: anywhere;
+}
+
+.bridge-hop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-tight) var(--s-base);
+  padding: calc(var(--s-tight) * 0.25) var(--s-tight);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+}
+
+.bridge-hop-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-tight);
+  color: var(--pl-emerald);
+  font-weight: 600;
+}
+
+.hop-arrow {
+  font-size: var(--t-label);
+  line-height: 1;
+}
+
+.pm-paths {
+  border: 1px solid var(--sp-line);
+  border-radius: var(--r-control);
+  background: var(--pl-card);
+  overflow: hidden;
+}
+
+.pm-path-row {
+  display: grid;
+  grid-template-columns: minmax(0, 6.2rem) minmax(0, 1fr);
+  gap: calc(var(--s-tight) * 0.5) var(--s-base);
+  padding: var(--s-tight) var(--s-base);
+  border-bottom: 1px solid var(--sp-line);
+  align-items: baseline;
+  font-family: var(--font-mono);
+}
+
+.pm-path-row:last-child {
+  border-bottom: 0;
+}
+
+.pm-path-row dt {
+  font-size: var(--t-micro);
+  color: var(--pl-muted);
+}
+
+.pm-path-row dd {
+  font-size: var(--t-code);
+  color: var(--sp-ink);
+  overflow-wrap: anywhere;
+}
+
+.pm-path-row dd.is-muted {
+  color: var(--pl-muted);
+  font-style: italic;
+}
+
+.pm-caps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-tight);
+}
+
+.pm-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--s-tight) * 0.5);
+  padding: calc(var(--s-tight) * 0.5) var(--s-tight);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--sp-line);
+  background: var(--pl-card);
+  font-family: var(--font-mono);
+  font-size: var(--t-micro);
+}
+
+.pm-cap.is-yes {
+  color: var(--sp-ink);
+  border-color: color-mix(in oklab, var(--pl-emerald) 45%, var(--sp-line));
+}
+.pm-cap.is-yes .pm-cap-mark {
+  color: var(--pl-emerald);
+  font-weight: 700;
+}
+
+.pm-cap.is-no {
+  color: var(--pl-muted);
+}
+
+/* ---------- Subtle Scroll-Driven Entry Reveal (Progressive Enhancement) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes plate-enter {
+      from {
+        opacity: 0.65;
+        translate: 0 18px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .spread-plate {
+      animation: plate-enter auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 620px) {
+  .dag-grid {
+    grid-template-columns: 1fr;
+    gap: calc(var(--s-base) * 1.5);
+  }
+
+  .dag-col-nodes {
+    gap: var(--s-tight);
+  }
+
+  .dag-canvas {
+    padding: var(--s-base) var(--s-base) var(--s-base) 2.6rem;
+  }
+
+  .pm-path-row {
+    grid-template-columns: 1fr;
+    gap: calc(var(--s-tight) * 0.25);
+  }
+}
+
+@media (forced-colors: active) {
+  .plate,
+  .dag-card,
+  .plate-readout,
+  .bridge-tier,
+  .pm-paths,
+  .matrix-shell,
+  .phase-pill {
+    border: 1px solid CanvasText;
+  }
+}

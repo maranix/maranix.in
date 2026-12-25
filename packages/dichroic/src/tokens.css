@@ -1,0 +1,104 @@
+:root {
+  color-scheme: light dark;
+
+  --surface-canvas-light: #f3f2ee;
+  --surface-canvas-dark: #0a0c10;
+  --surface-overlay-light: #faf9f6;
+  --surface-overlay-dark: #13161d;
+
+  --ink-primary-light: #121620;
+  --ink-primary-dark: #f2f4f8;
+  --ink-muted-light: #5c6475;
+  --ink-muted-dark: #8b93a7;
+
+  --control-track-light: rgba(18, 22, 32, 0.14);
+  --control-track-dark: rgba(242, 244, 248, 0.14);
+
+  --accent-primary-light: #0084d6;
+  --accent-primary-dark: #00d4ff;
+  --accent-secondary-light: #e01a68;
+  --accent-secondary-dark: #ff2e93;
+  --accent-warm-light: #e07400;
+  --accent-warm-dark: #ffb020;
+  --accent-error-light: #d91e36;
+  --accent-error-dark: #ff3b4e;
+
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-overlay: var(--surface-overlay-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-muted: var(--ink-muted-light);
+  --control-track: var(--control-track-light);
+  --accent-primary: var(--accent-primary-light);
+  --accent-secondary: var(--accent-secondary-light);
+  --accent-warm: var(--accent-warm-light);
+  --accent-error: var(--accent-error-light);
+
+  --font-mass: "Mona Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-control: 0.875rem;
+  --radius-surface: 1.5rem;
+  --radius-pill: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-overlay: var(--surface-overlay-dark);
+    --ink-primary: var(--ink-primary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --control-track: var(--control-track-dark);
+    --accent-primary: var(--accent-primary-dark);
+    --accent-secondary: var(--accent-secondary-dark);
+    --accent-warm: var(--accent-warm-dark);
+    --accent-error: var(--accent-error-dark);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-overlay: var(--surface-overlay-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-muted: var(--ink-muted-light);
+  --control-track: var(--control-track-light);
+  --accent-primary: var(--accent-primary-light);
+  --accent-secondary: var(--accent-secondary-light);
+  --accent-warm: var(--accent-warm-light);
+  --accent-error: var(--accent-error-light);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-canvas: var(--surface-canvas-dark);
+  --surface-overlay: var(--surface-overlay-dark);
+  --ink-primary: var(--ink-primary-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --control-track: var(--control-track-dark);
+  --accent-primary: var(--accent-primary-dark);
+  --accent-secondary: var(--accent-secondary-dark);
+  --accent-warm: var(--accent-warm-dark);
+  --accent-error: var(--accent-error-dark);
+}
+
+dichroic-surface {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.dichroic-surface-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.dichroic-surface-host {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
