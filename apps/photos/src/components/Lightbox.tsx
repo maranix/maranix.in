@@ -1,33 +1,89 @@
 import { createEffect, createSignal, onCleanup, onSettled, Show } from "solid-js";
-import { getFullUrl, getPreviewUrl, type PhotoItem } from "../data/photos";
+import {
+  formatPhotoDate,
+  getFullUrl,
+  getPhotoAlt,
+  getPreviewUrl,
+  type PhotoItem,
+} from "../data/photos";
 
 interface LightboxProps {
   photo: PhotoItem | null;
-  previewWidth?: number;
+  index: number;
+  total: number;
   hasPrev: boolean;
   hasNext: boolean;
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
+  onCopyLink: (photoId: string) => void;
+}
+
+let supportsDisplayTransition: boolean | undefined;
+
+function canTransitionDisplay(): boolean {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+    return false;
+  }
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  const initialDisplay = getComputedStyle(probe).display;
+  probe.style.display = "none";
+  supportsDisplayTransition =
+    initialDisplay === "block" && getComputedStyle(probe).display === "block";
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit(): boolean {
+  return Boolean(window.CSS?.supports?.("overlay", "auto")) && canTransitionDisplay();
+}
+
+async function closeTopLayer(dialog: HTMLDialogElement): Promise<void> {
+  if (!dialog.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute("data-closing", "");
+    const animations = dialog.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise<void>((r) => window.setTimeout(r, 400)),
+      ]);
+    }
+    if (!dialog.hasAttribute("data-closing")) return;
+    dialog.removeAttribute("data-closing");
+  }
+  if (dialog.open) dialog.close();
 }
 
 export function Lightbox(props: LightboxProps) {
+  let dialogRef: HTMLDialogElement | undefined;
   const [loadedFullId, setLoadedFullId] = createSignal<string | null>(null);
 
   createEffect(
     () => props.photo,
     (photo) => {
       setLoadedFullId(null);
+
+      if (dialogRef) {
+        if (photo && !dialogRef.open) {
+          dialogRef.removeAttribute("data-closing");
+          dialogRef.showModal();
+        } else if (!photo && dialogRef.open) {
+          void closeTopLayer(dialogRef);
+        }
+      }
+
       if (!photo) return;
 
       let cancelled = false;
-      const fullUrl = getFullUrl(photo.src);
       const preloader = new Image();
-
       preloader.onload = () => {
         if (!cancelled) setLoadedFullId(photo.id);
       };
-      preloader.src = fullUrl;
+      preloader.src = getFullUrl(photo.src);
 
       onCleanup(() => {
         cancelled = true;
@@ -36,98 +92,173 @@ export function Lightbox(props: LightboxProps) {
   );
 
   onSettled(() => {
+    const dlg = dialogRef;
+    if (!dlg) return;
+
+    const handleCancel = (e: Event) => {
+      e.preventDefault();
+      void closeTopLayer(dlg);
+    };
+
+    const handleClose = () => {
+      dlg.removeAttribute("data-closing");
+      dlg.returnValue = "";
+      if (props.photo) props.onClose();
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!props.photo) return;
-      if (e.key === "Escape") props.onClose();
-      if (e.key === "ArrowLeft" && props.hasPrev) props.onPrev();
-      if (e.key === "ArrowRight" && props.hasNext) props.onNext();
+      if (e.key === "ArrowLeft" && props.hasPrev) {
+        e.preventDefault();
+        props.onPrev();
+      } else if (e.key === "ArrowRight" && props.hasNext) {
+        e.preventDefault();
+        props.onNext();
+      }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    dlg.addEventListener("cancel", handleCancel);
+    dlg.addEventListener("close", handleClose);
+    dlg.addEventListener("keydown", handleKeyDown);
+
+    // Fallback light dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
+    let cleanOutside: (() => void) | undefined;
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e: PointerEvent) => {
+        const r = dlg.getBoundingClientRect();
+        return (
+          e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+        );
+      };
+      let pressedOutside = false;
+      const onDown = (e: PointerEvent) => {
+        pressedOutside = outside(e);
+      };
+      const onUp = (e: PointerEvent) => {
+        if (pressedOutside && outside(e)) {
+          void closeTopLayer(dlg);
+        }
+      };
+      dlg.addEventListener("pointerdown", onDown);
+      dlg.addEventListener("pointerup", onUp);
+      cleanOutside = () => {
+        dlg.removeEventListener("pointerdown", onDown);
+        dlg.removeEventListener("pointerup", onUp);
+      };
+    }
+
+    // If URL loaded directly with ?photo=..., ensure the modal opens after ref attaches.
+    if (props.photo && !dlg.open) {
+      dlg.showModal();
+    }
+
+    return () => {
+      dlg.removeEventListener("cancel", handleCancel);
+      dlg.removeEventListener("close", handleClose);
+      dlg.removeEventListener("keydown", handleKeyDown);
+      cleanOutside?.();
+    };
   });
 
+  const frameCounter = () => {
+    const pad = props.total >= 10 ? 2 : 1;
+    const current = String(props.index + 1).padStart(pad, "0");
+    const total = String(props.total).padStart(pad, "0");
+    return `${current} / ${total}`;
+  };
+
   return (
-    <Show when={props.photo}>
-      {(photo) => (
-        <div
-          class="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Photo detail"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) props.onClose();
-          }}
-        >
-          <button
-            type="button"
-            class="lightbox__close"
-            aria-label="Close lightbox"
-            onClick={props.onClose}
-          >
-            ✕
-          </button>
+    <dialog
+      ref={(el) => {
+        dialogRef = el;
+      }}
+      id="photo-lightbox"
+      class="lb-dialog"
+      {...({ closedby: "any" } as Record<string, string>)}
+      aria-label="Photo lightbox"
+    >
+      <Show when={props.photo}>
+        {(photo) => (
+          <div class="lb-inner">
+            <div class="lb-top">
+              <div class="lb-top-meta">
+                <span class="lb-index">{frameCounter()}</span>
+                <span>{formatPhotoDate(photo().capturedAt)}</span>
+              </div>
 
-          <button
-            type="button"
-            class="lightbox__nav lightbox__nav--prev"
-            disabled={!props.hasPrev}
-            aria-label="Previous photo"
-            onClick={props.onPrev}
-          >
-            ←
-          </button>
+              <div class="lb-top-actions">
+                <button
+                  type="button"
+                  class="lb-control"
+                  onClick={() => props.onCopyLink(photo().id)}
+                >
+                  Copy link
+                </button>
+                <button
+                  type="button"
+                  class="lb-control"
+                  aria-label="Close lightbox"
+                  autofocus
+                  onClick={() => {
+                    if (dialogRef) void closeTopLayer(dialogRef);
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
 
-          <figure class="lightbox__stage">
-            <img
-              src={
-                loadedFullId() === photo().id
-                  ? getFullUrl(photo().src)
-                  : getPreviewUrl(photo().src, props.previewWidth)
-              }
-              alt={
-                photo().location
-                  ? `${photo().location} — ${photo().capturedAt}`
-                  : `Photo from ${photo().capturedAt}`
-              }
-            />
-            <figcaption class="lightbox__exif">
-              <span>{photo().capturedAt}</span>
-              <Show when={photo().location}>
-                <span class="lightbox__dot" aria-hidden="true">
-                  ·
-                </span>
-                <span>{photo().location}</span>
-              </Show>
-              <span class="lightbox__dot" aria-hidden="true">
-                ·
-              </span>
-              <span>{photo().camera}</span>
+            <div class="lb-stage">
+              <button
+                type="button"
+                class="lb-arrow"
+                disabled={!props.hasPrev}
+                aria-label="Previous photograph"
+                onClick={props.onPrev}
+              >
+                ←
+              </button>
+
+              <figure class="lb-figure">
+                <img
+                  src={
+                    loadedFullId() === photo().id
+                      ? getFullUrl(photo().src)
+                      : getPreviewUrl(photo().src, 1200)
+                  }
+                  alt={getPhotoAlt(photo())}
+                  decoding="async"
+                />
+              </figure>
+
+              <button
+                type="button"
+                class="lb-arrow"
+                disabled={!props.hasNext}
+                aria-label="Next photograph"
+                onClick={props.onNext}
+              >
+                →
+              </button>
+            </div>
+
+            <div class="lb-foot">
+              <div class="lb-meta">
+                <Show when={photo().settings}>
+                  <span class="lb-meta-strong">{photo().settings}</span>
+                </Show>
+                <Show when={photo().location}>
+                  <span>{photo().location}</span>
+                </Show>
+                <span>{photo().camera}</span>
+              </div>
               <Show when={photo().lens}>
-                <span class="lightbox__dot" aria-hidden="true">
-                  ·
-                </span>
-                <span>{photo().lens}</span>
+                <span class="lb-lens">{photo().lens}</span>
               </Show>
-              <Show when={photo().settings}>
-                <span class="lightbox__dot" aria-hidden="true">
-                  ·
-                </span>
-                <span>{photo().settings}</span>
-              </Show>
-            </figcaption>
-          </figure>
-
-          <button
-            type="button"
-            class="lightbox__nav lightbox__nav--next"
-            disabled={!props.hasNext}
-            aria-label="Next photo"
-            onClick={props.onNext}
-          >
-            →
-          </button>
-        </div>
-      )}
-    </Show>
+            </div>
+          </div>
+        )}
+      </Show>
+    </dialog>
   );
 }

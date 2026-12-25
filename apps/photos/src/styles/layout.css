@@ -1,0 +1,27 @@
+/* Dichroic — Minimal Spacing, Radii & Ergonomic Shell Tokens */
+
+:root {
+  --s-tight: 0.5rem;
+  --s-base: 1rem;
+  --s-section: clamp(2rem, 4.5vw, 4rem);
+
+  --r-control: 0.5rem;
+  --r-surface: 1.5rem;
+  --r-pill: 999px;
+
+  --edge-x: clamp(1rem, 2.8vw, 3rem);
+  --rail-h: 3.5rem;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --target-min: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-min: 44px;
+  }
+}
