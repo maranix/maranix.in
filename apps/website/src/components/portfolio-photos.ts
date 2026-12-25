@@ -6,8 +6,6 @@ export class PortfolioPhotos extends HTMLElement {
   private mounted = false;
   private allPhotos: PhotoPreview[] = [];
   private activeIdx = 0;
-  private isMono = false;
-  private isGrid = false;
   private dialogEl: HTMLDialogElement | null = null;
 
   connectedCallback(): void {
@@ -16,7 +14,6 @@ export class PortfolioPhotos extends HTMLElement {
 
     this.allPhotos = getCuratedPhotos(8);
     const total = getTotalPhotoCount();
-    const room = this.closest<HTMLElement>(".darkroom");
 
     const head = document.createElement("div");
     head.className = "darkroom-head";
@@ -35,76 +32,6 @@ export class PortfolioPhotos extends HTMLElement {
     const controls = document.createElement("div");
     controls.className = "darkroom-controls";
 
-    // View mode switcher: Strip vs Grid (live View Transition when available)
-    const viewSwitch = document.createElement("div");
-    viewSwitch.className = "room-switch";
-    viewSwitch.setAttribute("role", "group");
-    viewSwitch.setAttribute("aria-label", "Gallery layout");
-
-    const stripBtn = document.createElement("button");
-    stripBtn.type = "button";
-    stripBtn.className = "room-switch-btn";
-    stripBtn.textContent = "Strip";
-    stripBtn.setAttribute("aria-pressed", "true");
-
-    const gridBtn = document.createElement("button");
-    gridBtn.type = "button";
-    gridBtn.className = "room-switch-btn";
-    gridBtn.textContent = "Grid";
-    gridBtn.setAttribute("aria-pressed", "false");
-
-    const applyView = (grid: boolean) => {
-      if (this.isGrid === grid) return;
-      const commit = () => {
-        this.isGrid = grid;
-        stripBtn.setAttribute("aria-pressed", String(!grid));
-        gridBtn.setAttribute("aria-pressed", String(grid));
-        room?.classList.toggle("is-grid", grid);
-      };
-      const docWithVt = document as Document & {
-        startViewTransition?: (cb: () => void) => unknown;
-      };
-      if (docWithVt.startViewTransition && !prefersReducedMotion()) {
-        docWithVt.startViewTransition(commit);
-      } else {
-        commit();
-      }
-    };
-
-    stripBtn.addEventListener("click", () => applyView(false));
-    gridBtn.addEventListener("click", () => applyView(true));
-    viewSwitch.append(stripBtn, gridBtn);
-
-    // Color vs Mono rendering toggle
-    const modeSwitch = document.createElement("div");
-    modeSwitch.className = "room-switch";
-    modeSwitch.setAttribute("role", "group");
-    modeSwitch.setAttribute("aria-label", "Color rendering");
-
-    const colorBtn = document.createElement("button");
-    colorBtn.type = "button";
-    colorBtn.className = "room-switch-btn";
-    colorBtn.textContent = "Color";
-    colorBtn.setAttribute("aria-pressed", "true");
-
-    const monoBtn = document.createElement("button");
-    monoBtn.type = "button";
-    monoBtn.className = "room-switch-btn";
-    monoBtn.textContent = "Mono";
-    monoBtn.setAttribute("aria-pressed", "false");
-
-    const applyMode = (mono: boolean) => {
-      this.isMono = mono;
-      colorBtn.setAttribute("aria-pressed", String(!mono));
-      monoBtn.setAttribute("aria-pressed", String(mono));
-      room?.classList.toggle("is-mono", mono);
-      this.dialogEl?.classList.toggle("is-mono", mono);
-    };
-
-    colorBtn.addEventListener("click", () => applyMode(false));
-    monoBtn.addEventListener("click", () => applyMode(true));
-    modeSwitch.append(colorBtn, monoBtn);
-
     const ext = document.createElement("a");
     ext.className = "room-ext";
     ext.href = PROFILE.links.photos;
@@ -112,7 +39,7 @@ export class PortfolioPhotos extends HTMLElement {
     ext.rel = "noopener noreferrer";
     ext.textContent = "Full archive ↗";
 
-    controls.append(viewSwitch, modeSwitch, ext);
+    controls.append(ext);
     head.append(titleWrap, controls);
 
     const strip = document.createElement("div");
@@ -273,8 +200,6 @@ export class PortfolioPhotos extends HTMLElement {
     const photo = this.allPhotos[idx];
     const dlg = this.dialogEl;
     if (!dlg || !photo) return;
-
-    dlg.classList.toggle("is-mono", this.isMono);
 
     const img = dlg.querySelector<HTMLImageElement>("#lb-img");
     const date = dlg.querySelector<HTMLElement>("#lb-date");

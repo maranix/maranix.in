@@ -8,6 +8,7 @@ export interface ProjectSpec {
 export interface ProjectItem {
   id: string;
   title: string;
+  version: string;
   year: string;
   category: Exclude<ProjectCategory, "all">;
   tagline: string;
@@ -26,6 +27,8 @@ export interface ExperienceItem {
   role: string;
   period: string;
   location: string;
+  summary: string;
+  stack: string[];
   highlights: string[];
 }
 
@@ -55,6 +58,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "circuitry",
     title: "Circuitry",
+    version: "0.5.2",
     year: "2026",
     category: "systems",
     tagline: "Graph-based dependency injection and lifecycle management for Dart and Flutter.",
@@ -76,11 +80,12 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "analyzer-kit",
     title: "Analyzer Kit",
+    version: "2.0.0",
     year: "2026",
     category: "systems",
     tagline: "A Dart analyzer plugin that keeps model boilerplate in sync via editor quick fixes.",
     summary:
-      "Annotate a class with @CopyWith, @OverrideEquality, @OverrideToString, @Serialize, @Deserialize, or a reusable CompositeAnnotation bundle. Analyzer Kit flags missing methods as errors and catches field or signature drift as warnings directly in your editor. Apply a quick fix to insert or update copyWith, ==, hashCode, toString, toMap, and fromMap in place, with @Ignore and @Redact for sensitive or excluded fields.",
+      "Annotate your Dart model classes—or group multiple annotations into a single custom annotation with CompositeAnnotation—and let Analyzer Kit keep generated boilerplate in sync directly inside your editor. It reports missing methods as errors, flags field or signature drift as warnings, and applies in-place quick fixes to insert or update copyWith, equality, toString, and map serialization with no build_runner step required.",
     specs: [
       { label: "Packages", value: "analyzer_kit, analyzer_kit_annotation" },
       { label: "Version", value: "2.0.0 · Dart 3.14+" },
@@ -94,19 +99,46 @@ export const PROJECTS: ProjectItem[] = [
     packageHref: "https://pub.dev/packages/analyzer_kit",
     packageLabel: "pub.dev",
   },
+  {
+    id: "path-manager",
+    title: "Path Manager",
+    version: "1.0.0",
+    year: "2026",
+    category: "mobile",
+    tagline:
+      "A federated Flutter plugin for host filesystem paths and disk metrics via direct FFI.",
+    summary:
+      "Path Manager replaces MethodChannels with direct native interop across Android, iOS, macOS, Linux, and Windows: JNI via package:jni, Objective-C FFI via package:objective_c, XDG Base Directory on Linux, and Win32 Shell Known Folders on Windows. Alongside sync and async directory getters, it exposes volume disk space metrics, recursive cache sizing, cache clearing, validated subdirectories, and backup exclusion controls.",
+    specs: [
+      { label: "Architecture", value: "Federated · 6 packages · zero MethodChannels" },
+      { label: "Version", value: "1.0.0 · Dart 3.14+ · Flutter 3.50+" },
+      { label: "Native interop", value: "jni, objective_c, xdg_directories, win32" },
+      { label: "Storage utils", value: "getDiskSpace(), getApplicationCacheSize()" },
+    ],
+    metrics: ["5 platforms", "Zero MethodChannels", "Sync + async API"],
+    stack: ["Flutter", "Dart FFI", "JNI", "Objective-C", "Win32"],
+    href: "https://github.com/maranix/path_manager",
+    hrefLabel: "GitHub",
+    packageHref: "https://pub.dev/packages/path_manager",
+    packageLabel: "pub.dev",
+  },
 ];
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
     company: "Unstudio.ai",
-    role: "Flutter Engineer (Contract)",
+    role: "Flutter Engineer",
     period: "Apr 2025 – Aug 2025",
     location: "Remote",
+    summary:
+      "Generative AI visual studio behind Twin, a consumer iOS app for AI fashion discovery and virtual try-on.",
+    stack: ["Flutter", "Dart", "Firebase", "Sentry", "Mixpanel"],
     highlights: [
-      "Built and shipped the production mobile app to public beta as the sole client engineer.",
-      "Implemented the client-side flow for ML virtual try-on, handling multi-angle image uploads and asynchronous outfit generation.",
-      "Added image caching and rendering optimizations to keep media-heavy transitions at 60 FPS.",
-      "Set up crash and event tracking with Sentry and Mixpanel, and documented the app architecture.",
+      "Built and shipped the production iOS app (Twin) from initial architecture to public beta as the sole client engineer.",
+      "Implemented the client-side orchestrator for ML virtual try-on, handling multi-angle media uploads and asynchronous outfit generation flows.",
+      "Built natural-language fashion discovery screens and reusable media components across feeds and detail views.",
+      "Added image caching and rendering optimizations to sustain smooth 60 FPS scrolling and media-heavy transitions.",
+      "Set up crash and event tracking with Sentry, Mixpanel, and Firebase telemetry, and documented the app architecture for handoff.",
     ],
   },
   {
@@ -114,9 +146,14 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "Software Engineering Intern",
     period: "Mar 2023 – Jun 2023",
     location: "Remote",
+    summary:
+      "Cross-platform mobile product team shipping iOS and Android features from a shared Flutter codebase.",
+    stack: ["Flutter", "Dart", "iOS", "Android", "Dart VM profiling"],
     highlights: [
-      "Built and released modular features across the iOS and Android apps.",
-      "Cut cold startup time by profiling the Dart VM, running initialization tasks in parallel with Future.wait, and deferring widget tree construction.",
+      "Built and released modular features across both the iOS and Android apps while keeping platform behavior consistent.",
+      "Profiled cold startup in the Dart VM to isolate sequential initialization bottlenecks during app launch.",
+      "Parallelized independent startup tasks with Future.wait and deferred non-critical widget tree construction to cut launch latency.",
+      "Separated feature modules across UI, state, and service boundaries to simplify maintenance and parallel delivery.",
     ],
   },
   {
@@ -124,9 +161,14 @@ export const EXPERIENCE: ExperienceItem[] = [
     role: "Software Engineering Intern",
     period: "Feb 2022 – May 2022",
     location: "Remote",
+    summary:
+      "Kolkata-based digital services and custom web/mobile engineering firm building client applications.",
+    stack: ["Flutter", "Dart", "GraphQL", "Mobile UI"],
     highlights: [
-      "Built Flutter UI screens and discovery flows for an event management app.",
-      "Built a GraphQL client layer to shrink response payloads and keep app state synchronized in real time.",
+      "Built Flutter UI screens, navigation flows, and user discovery experiences for a client event management app.",
+      "Designed and implemented a client-side GraphQL layer to shrink response payloads and keep app state synchronized in real time.",
+      "Translated product requirements into reusable cross-platform widgets for listing, search, and detail views.",
+      "Handled loading, empty, and error states across live network queries to keep mobile flows resilient under flaky connections.",
     ],
   },
 ];

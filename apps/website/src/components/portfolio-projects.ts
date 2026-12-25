@@ -1,88 +1,21 @@
 import { PROFILE, PROJECTS } from "../data/portfolio";
+import {
+  createAnalyzerPlate,
+  createCircuitryPlate,
+  createPathManagerPlate,
+} from "./project-plates";
 
-function createCircuitryArtifact(): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.className = "artifact-wrap";
-
-  wrap.innerHTML = `
-    <div class="artifact-window">
-      <div class="artifact-bar">
-        <span class="artifact-file">main.dart</span>
-        <span class="artifact-badge">package:circuitry</span>
-      </div>
-      <pre class="artifact-code" tabindex="0"><code><span class="tok-kw">final</span> configWire = <span class="tok-type">Wire</span>.tag(
-  () =&gt; <span class="tok-kw">const</span> <span class="tok-type">DatabaseConfig</span>(<span class="tok-str">'app.db'</span>),
-  tag: <span class="tok-type">Environment</span>.prod,
-);
-
-<span class="tok-kw">final</span> dbWire = <span class="tok-type">AsyncWire</span>.takesTagged&lt;<span class="tok-type">DatabaseConfig</span>, <span class="tok-type">Environment</span>&gt;(
-  <span class="tok-type">Environment</span>.prod,
-).to(
-  (config) <span class="tok-kw">async</span> =&gt; <span class="tok-type">DatabaseService</span>(config),
-  onDispose: (db) =&gt; db.close(),
-);
-
-<span class="tok-kw">final</span> userWire = <span class="tok-type">Wire</span>.takes&lt;<span class="tok-type">DatabaseService</span>&gt;().to(<span class="tok-type">UserService</span>.new);
-
-<span class="tok-kw">final</span> circuit = <span class="tok-kw">await</span> <span class="tok-type">Circuit</span>.build([configWire, dbWire, userWire]);</code></pre>
-    </div>
-
-    <div class="artifact-note" aria-label="Validated dependency graph order">
-      <div class="dag-chain">
-        <span class="dag-node">DatabaseConfig <span class="dag-sub">(prod)</span></span>
-        <span class="dag-sep" aria-hidden="true">→</span>
-        <span class="dag-node is-accent">DatabaseService <span class="dag-sub">(async)</span></span>
-        <span class="dag-sep" aria-hidden="true">→</span>
-        <span class="dag-node">UserService</span>
-      </div>
-      <div class="artifact-foot">
-        <span>Validated in Circuit.build(): missing, duplicate, and circular edges</span>
-        <span>Disposes leaves → roots</span>
-      </div>
-    </div>
-  `;
-
-  return wrap;
-}
-
-function createAnalyzerArtifact(): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.className = "artifact-wrap";
-
-  wrap.innerHTML = `
-    <div class="artifact-window">
-      <div class="artifact-bar">
-        <span class="artifact-file">user.dart</span>
-        <span class="artifact-badge">package:analyzer_kit_annotation</span>
-      </div>
-      <pre class="artifact-code" tabindex="0"><code><span class="tok-type">@CopyWith</span>()
-<span class="tok-type">@OverrideEquality</span>()
-<span class="tok-type">@Serialize</span>()
-<span class="tok-kw">class</span> <span class="tok-type">User</span> {
-  <span class="tok-kw">final</span> <span class="tok-type">String</span> name;
-  <span class="tok-kw">final</span> <span class="tok-type">int</span> <span class="tok-diag">age</span>;
-
-  <span class="tok-type">User</span>({<span class="tok-kw">required this</span>.name, <span class="tok-kw">required this</span>.age});
-}</code></pre>
-    </div>
-
-    <div class="artifact-note" aria-label="Analyzer Kit warning and quick fix">
-      <div class="diag-row">
-        <span class="diag-code">warning · copy_with_out_of_sync</span>
-        <p class="diag-msg"><code>copyWith</code> is out of sync with class fields (age).</p>
-      </div>
-      <div class="diag-fix">
-        <span>Update <code>copyWith</code> to match class fields</span>
-        <span class="diag-meta">Quick fix</span>
-      </div>
-      <div class="artifact-foot">
-        <span>Also supports @OverrideToString, @Deserialize, @Ignore, and @Redact</span>
-        <span>In-place edit</span>
-      </div>
-    </div>
-  `;
-
-  return wrap;
+function createPlateForProject(id: string): HTMLElement {
+  switch (id) {
+    case "circuitry":
+      return createCircuitryPlate();
+    case "analyzer-kit":
+      return createAnalyzerPlate();
+    case "path-manager":
+      return createPathManagerPlate();
+    default:
+      return createCircuitryPlate();
+  }
 }
 
 export class PortfolioProjects extends HTMLElement {
@@ -111,9 +44,7 @@ export class PortfolioProjects extends HTMLElement {
 
       const plate = document.createElement("div");
       plate.className = "spread-plate";
-      plate.appendChild(
-        project.id === "circuitry" ? createCircuitryArtifact() : createAnalyzerArtifact(),
-      );
+      plate.appendChild(createPlateForProject(project.id));
 
       const copy = document.createElement("div");
       copy.className = "spread-copy";
@@ -241,7 +172,10 @@ export class PortfolioProjects extends HTMLElement {
             <button type="button" class="pill-btn is-ghost" id="drawer-prev">← Previous</button>
             <button type="button" class="pill-btn is-ghost" id="drawer-next">Next →</button>
           </div>
-          <a id="drawer-link" class="pill-btn is-solid" target="_blank" rel="noopener noreferrer"></a>
+          <div class="drawer-links">
+            <a id="drawer-pkg-link" class="pill-btn is-ghost" target="_blank" rel="noopener noreferrer" hidden></a>
+            <a id="drawer-link" class="pill-btn is-solid" target="_blank" rel="noopener noreferrer"></a>
+          </div>
         </div>
       </div>
     `;
@@ -290,8 +224,9 @@ export class PortfolioProjects extends HTMLElement {
     const metrics = dlg.querySelector<HTMLElement>("#drawer-metrics");
     const stack = dlg.querySelector<HTMLElement>("#drawer-stack");
     const link = dlg.querySelector<HTMLAnchorElement>("#drawer-link");
+    const pkgLink = dlg.querySelector<HTMLAnchorElement>("#drawer-pkg-link");
 
-    if (year) year.textContent = project.year;
+    if (year) year.textContent = `v${project.version} · ${project.year}`;
     if (title) title.textContent = project.title;
     if (tagline) tagline.textContent = project.tagline;
     if (summary) summary.textContent = project.summary;
@@ -312,6 +247,16 @@ export class PortfolioProjects extends HTMLElement {
     }
 
     if (stack) stack.textContent = project.stack.join(" · ");
+
+    if (pkgLink) {
+      if (project.packageHref && project.packageLabel) {
+        pkgLink.href = project.packageHref;
+        pkgLink.textContent = `${project.packageLabel} ↗`;
+        pkgLink.hidden = false;
+      } else {
+        pkgLink.hidden = true;
+      }
+    }
 
     if (link) {
       link.href = project.href;

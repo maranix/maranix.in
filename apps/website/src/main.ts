@@ -140,7 +140,15 @@ function initEraDeck(): void {
     meta.className = "era-meta";
     meta.textContent = `${item.period} · ${item.location}`;
 
-    left.append(company, role, meta);
+    const summary = document.createElement("p");
+    summary.className = "era-summary";
+    summary.textContent = item.summary;
+
+    const stack = document.createElement("p");
+    stack.className = "era-stack";
+    stack.textContent = item.stack.join(" · ");
+
+    left.append(company, role, meta, summary, stack);
 
     const list = document.createElement("ul");
     list.className = "era-highlights";
