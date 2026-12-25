@@ -44,7 +44,7 @@ export const PROFILE = {
   email: "ramanverma4183@gmail.com",
   headline: "Mobile and systems engineer",
   intro:
-    "I build fast mobile apps and developer tools for Dart and Flutter, and work across TypeScript, Jetpack Compose, and SwiftUI.",
+    "I build apps and developer tools, working across platforms with Flutter, TypeScript, SwiftUI, and Jetpack Compose.",
   links: {
     resume: "https://www.maranix.in/resume",
     github: "https://github.com/maranix",
