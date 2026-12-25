@@ -1,4 +1,4 @@
-import { getCuratedPhotos, getTotalPhotoCount, type PhotoPreview } from "../data/photos";
+import { getCuratedPhotos, type PhotoPreview } from "../data/photos";
 import { PROFILE } from "../data/portfolio";
 import { prefersReducedMotion } from "./kinetic";
 
@@ -13,7 +13,6 @@ export class PortfolioPhotos extends HTMLElement {
     this.mounted = true;
 
     this.allPhotos = getCuratedPhotos(8);
-    const total = getTotalPhotoCount();
 
     const head = document.createElement("div");
     head.className = "darkroom-head";
@@ -26,7 +25,7 @@ export class PortfolioPhotos extends HTMLElement {
     title.textContent = "Photography";
     const sub = document.createElement("p");
     sub.className = "darkroom-sub";
-    sub.textContent = `Selected frames from ${total} photos shot on an iPhone 15.`;
+    sub.textContent = "Light, shadow, and quiet frames.";
     titleWrap.append(title, sub);
 
     const controls = document.createElement("div");
@@ -50,6 +49,7 @@ export class PortfolioPhotos extends HTMLElement {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "film-frame";
+      btn.style.setProperty("--ar", String(photo.aspectRatio));
       btn.setAttribute("aria-haspopup", "dialog");
       btn.setAttribute("aria-label", `View photograph from ${photo.capturedAt}`);
 

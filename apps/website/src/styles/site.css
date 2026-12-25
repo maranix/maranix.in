@@ -246,7 +246,7 @@ portfolio-photos:not(:defined) {
 /* ---------- Shared Controls ---------- */
 .meta-key {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--t-micro);
   font-weight: 500;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -255,7 +255,7 @@ portfolio-photos:not(:defined) {
 
 .mono-label {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--t-code);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
@@ -626,11 +626,11 @@ portfolio-photos:not(:defined) {
 
 .opening-lead {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.35vw, 2.35rem);
-  font-weight: 480;
-  font-variation-settings: "wdth" 97;
-  line-height: 1.2;
-  letter-spacing: -0.028em;
+  font-size: var(--t-title-2);
+  font-weight: 500;
+  font-variation-settings: "wdth" var(--wdth-title-sm);
+  line-height: var(--lh-title-2);
+  letter-spacing: var(--tr-title-2);
   color: var(--ink);
   max-width: 28ch;
   text-wrap: pretty;
@@ -684,7 +684,7 @@ portfolio-photos:not(:defined) {
   background: var(--sp-bg);
   color: var(--sp-ink);
   padding-inline: max(var(--edge-x), var(--safe-left)) max(var(--edge-x), var(--safe-right));
-  padding-block: clamp(2.75rem, 4.6vw, 4.25rem);
+  padding-block: var(--s-section);
   scroll-margin-top: calc(var(--rail-h) + var(--safe-top));
 }
 
@@ -734,32 +734,33 @@ portfolio-photos:not(:defined) {
   grid-column: 8 / span 5;
   display: flex;
   flex-direction: column;
-  gap: clamp(0.95rem, 1.7vw, 1.35rem);
+  gap: var(--s-base);
 }
 
 .spread-title {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 6.2vw, 5.75rem);
+  font-size: var(--t-display);
   font-weight: 760;
-  font-variation-settings: "wdth" 92;
-  line-height: 0.9;
-  letter-spacing: -0.048em;
+  font-variation-settings: "wdth" var(--wdth-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tr-display);
   color: var(--sp-ink);
 }
 
 .spread-tagline {
   font-family: var(--font-display);
-  font-size: clamp(1.18rem, 1.65vw, 1.5rem);
-  font-weight: 480;
-  line-height: 1.3;
-  letter-spacing: -0.018em;
+  font-size: var(--t-title-3);
+  font-weight: 500;
+  font-variation-settings: "wdth" var(--wdth-title-sm);
+  line-height: var(--lh-title-3);
+  letter-spacing: var(--tr-title-3);
   color: var(--sp-ink);
-  max-width: 32ch;
+  max-width: 34ch;
 }
 
 .spread-summary {
   font-size: var(--t-body-sm);
-  line-height: 1.64;
+  line-height: var(--lh-body);
   color: var(--sp-ink-2);
   max-width: 48ch;
 }
@@ -772,20 +773,20 @@ portfolio-photos:not(:defined) {
   display: grid;
   grid-template-columns: minmax(0, 8.75rem) minmax(0, 1fr);
   gap: var(--s-tight) var(--s-base);
-  padding-block: 0.54rem;
+  padding-block: var(--s-tight);
   border-bottom: 1px solid var(--sp-line);
   align-items: baseline;
 }
 
 .spread-spec-row dt {
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: var(--t-micro);
   color: var(--sp-ink-3);
 }
 
 .spread-spec-row dd {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: var(--t-code);
   font-weight: 500;
   color: var(--sp-ink);
   font-variant-numeric: tabular-nums;
@@ -884,7 +885,7 @@ portfolio-photos:not(:defined) {
   background: var(--bone);
   color: var(--ink);
   padding-inline: max(var(--edge-x), var(--safe-left)) max(var(--edge-x), var(--safe-right));
-  padding-block: clamp(4.5rem, 9vw, 8rem);
+  padding-block: var(--s-section);
   scroll-margin-top: calc(var(--rail-h) + var(--safe-top));
 }
 
@@ -893,17 +894,17 @@ portfolio-photos:not(:defined) {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: baseline;
   gap: var(--s-tight) var(--s-base);
-  padding-bottom: clamp(2rem, 4vw, 3.25rem);
+  padding-bottom: var(--s-section);
 }
 
 .section-heading {
   grid-column: 1 / span 5;
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+  font-size: var(--t-title-1);
   font-weight: 720;
-  font-variation-settings: "wdth" 94;
-  letter-spacing: -0.036em;
-  line-height: 1;
+  font-variation-settings: "wdth" var(--wdth-display);
+  letter-spacing: var(--tr-title-1);
+  line-height: var(--lh-title-1);
   color: var(--ink);
 }
 
@@ -962,15 +963,16 @@ portfolio-photos:not(:defined) {
 
 .era-tab-company {
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 1.65vw, 1.5rem);
-  font-weight: 680;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-size: var(--t-title-3);
+  font-weight: 640;
+  font-variation-settings: "wdth" var(--wdth-title-sm);
+  letter-spacing: var(--tr-title-3);
+  line-height: var(--lh-title-3);
 }
 
 .era-tab-period {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--t-code);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1010,11 +1012,11 @@ portfolio-photos:not(:defined) {
 
 .era-company {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 4.2vw, 3.6rem);
-  font-weight: 740;
-  font-variation-settings: "wdth" 94;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  font-size: var(--t-title-1);
+  font-weight: 720;
+  font-variation-settings: "wdth" var(--wdth-display);
+  line-height: var(--lh-title-1);
+  letter-spacing: var(--tr-title-1);
   color: var(--ink);
 }
 
@@ -1026,26 +1028,26 @@ portfolio-photos:not(:defined) {
 
 .era-meta {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--t-code);
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
-  padding-top: 0.35rem;
+  padding-top: var(--s-tight);
 }
 
 .era-summary {
   font-size: var(--t-body-sm);
-  line-height: 1.55;
+  line-height: var(--lh-body);
   color: var(--ink-2);
   max-width: 42ch;
-  padding-top: 0.4rem;
+  padding-top: var(--s-tight);
 }
 
 .era-stack {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  line-height: 1.5;
+  font-size: var(--t-micro);
+  line-height: var(--lh-caption);
   color: var(--ink-3);
-  padding-top: 0.25rem;
+  padding-top: calc(var(--s-tight) * 0.5);
 }
 
 .era-highlights {
@@ -1163,10 +1165,10 @@ portfolio-photos:not(:defined) {
 
 /* ---------- 4. Darkroom Exhibition Chamber (Bottom-Aligned Contact Filmstrip + Grid Switch) ---------- */
 .darkroom {
+  --strip-h: clamp(12.5rem, min(46svh, 56vw), 28rem);
   background: var(--room-bg);
   color: var(--room-ink);
-  padding-top: clamp(4rem, 8vw, 7rem);
-  padding-bottom: clamp(4rem, 8vw, 6.5rem);
+  padding-block: var(--s-section);
   border-block: 1px solid var(--room-line);
   scroll-margin-top: calc(var(--rail-h) + var(--safe-top));
 }
@@ -1177,23 +1179,23 @@ portfolio-photos:not(:defined) {
   align-items: end;
   gap: var(--s-base);
   padding-inline: max(var(--edge-x), var(--safe-left)) max(var(--edge-x), var(--safe-right));
-  padding-bottom: clamp(2rem, 4vw, 3rem);
+  padding-bottom: var(--s-section);
 }
 
 .darkroom-title-wrap {
   grid-column: 1 / span 6;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--s-tight);
 }
 
 .darkroom-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.6rem);
-  font-weight: 740;
-  font-variation-settings: "wdth" 94;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  font-size: var(--t-title-1);
+  font-weight: 720;
+  font-variation-settings: "wdth" var(--wdth-display);
+  line-height: var(--lh-title-1);
+  letter-spacing: var(--tr-title-1);
   color: var(--room-ink);
 }
 
@@ -1227,7 +1229,7 @@ portfolio-photos:not(:defined) {
 /* Strip Mode: Bottom-aligned true-aspect horizontal filmstrip (user-controlled) */
 .film-strip {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: clamp(1rem, 2vw, 1.75rem);
   padding-inline: max(var(--edge-x), var(--safe-left)) max(var(--edge-x), var(--safe-right));
   padding-bottom: var(--s-base);
@@ -1239,11 +1241,11 @@ portfolio-photos:not(:defined) {
 }
 
 .film-frame {
-  flex: 0 0 auto;
+  flex: 0 0 calc(var(--strip-h) * var(--ar, 1.3333));
+  width: calc(var(--strip-h) * var(--ar, 1.3333));
+  min-width: 0;
   scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  display: block;
   border: 0;
   padding: 0;
   background: transparent;
@@ -1254,18 +1256,17 @@ portfolio-photos:not(:defined) {
 
 .film-mat {
   display: block;
+  width: 100%;
+  height: var(--strip-h);
   overflow: hidden;
   background: var(--room-frame);
   border: 1px solid var(--room-line);
-  height: clamp(18rem, 48dvh, 30rem);
-  width: auto;
 }
 
 .film-mat img {
   display: block;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-width: min(82vw, 44rem);
   object-fit: cover;
   transition:
     transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -1279,9 +1280,12 @@ portfolio-photos:not(:defined) {
 
 .film-caption {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
+  gap: 0.15rem 0.65rem;
+  width: 100%;
+  margin-top: 0.65rem;
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-variant-numeric: tabular-nums;
@@ -1381,9 +1385,9 @@ portfolio-photos:not(:defined) {
   font-family: var(--font-display);
   font-size: clamp(1.05rem, 6.8cqi, 4.15rem);
   font-weight: 720;
-  font-variation-settings: "wdth" 93;
-  line-height: 0.98;
-  letter-spacing: -0.044em;
+  font-variation-settings: "wdth" var(--wdth-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tr-display);
   text-decoration: none;
   color: var(--ink);
   white-space: nowrap;
@@ -1391,7 +1395,7 @@ portfolio-photos:not(:defined) {
 }
 
 .closing-email:hover {
-  font-variation-settings: "wdth" 99;
+  font-variation-settings: "wdth" var(--wdth-body);
 }
 
 .closing-arrow {
@@ -1456,7 +1460,7 @@ portfolio-photos:not(:defined) {
 }
 .closing-colophon > :nth-child(3) {
   grid-column: span 4;
-  justify-self: start;
+  justify-self: end;
   align-items: flex-start;
 }
 
@@ -1574,11 +1578,11 @@ dialog:modal {
 
 .drawer-title {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  font-size: var(--t-display);
   font-weight: 760;
-  font-variation-settings: "wdth" 92;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  font-variation-settings: "wdth" var(--wdth-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tr-display);
 }
 
 .drawer-tagline {
@@ -1666,6 +1670,7 @@ dialog:modal {
   padding: 0;
   background: #08090b;
   color: #f3f1eb;
+  overflow: hidden;
 }
 
 .lb-dialog::backdrop {
@@ -1703,9 +1708,11 @@ dialog:modal {
 
 .lb-inner {
   padding: clamp(1rem, 2.5vw, 1.75rem);
+  max-height: calc(100dvh - 2 * var(--s-base));
   display: flex;
   flex-direction: column;
   gap: var(--s-base);
+  overflow: hidden;
 }
 
 .lb-top,
@@ -1746,23 +1753,32 @@ dialog:modal {
 }
 
 .lb-stage {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-base);
+  min-width: 0;
   min-height: 0;
 }
 
 .lb-figure {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  max-height: 72dvh;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
 .lb-figure img {
+  display: block;
+  width: auto;
+  height: auto;
   max-width: 100%;
-  max-height: 72dvh;
+  max-height: min(68dvh, 100%);
   object-fit: contain;
   transition: filter 320ms ease;
 }

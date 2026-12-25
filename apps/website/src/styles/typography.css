@@ -7,10 +7,10 @@
 :root {
   color-scheme: light dark;
 
-  /* Committed Primary Family: Mona Sans (variable wdth + wght) */
+  /* Committed Primary Family: Mona Sans (single-family variable wdth + wght across all UI & technical labels) */
   --font-display: "Mona Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Mona Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "Mona Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Tuned Mona Sans Variable Axes (signature width contrast: tight display, open reading) */
   --wdth-display: 94;
@@ -29,6 +29,8 @@
   --t-body-sm: 0.9375rem; /* 15px */
   --t-label: 0.9375rem; /* 15px */
   --t-caption: 0.84375rem; /* 13.5px */
+  --t-code: 0.75rem; /* 12px — technical plate & spec values */
+  --t-micro: 0.6875rem; /* 11px — compact plate labels & badges */
   --t-metric-lg: clamp(2.125rem, 1.7rem + 1.7vw, 3.125rem); /* 34px -> 50px */
 
   /* Optical Leading & Tracking (tuned specifically for Mona Sans geometry) */
