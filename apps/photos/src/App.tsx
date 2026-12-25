@@ -74,8 +74,6 @@ function formatFrameCount(count: number): string {
 export function App() {
   const years = getYearsWithPhotos();
   const totalCount = getTotalPhotoCount();
-  const yearRange =
-    years.length >= 2 ? `${years[years.length - 1]}–${years[0]}` : String(years[0] ?? "");
 
   const initial = parseUrlState(years);
 
@@ -229,15 +227,6 @@ export function App() {
     return idx >= 0 ? activePhotos()[idx] : null;
   });
 
-  const activeFilterSummary = createMemo(() => {
-    const y = selectedYear();
-    const m = selectedMonth();
-    const count = formatFrameCount(activePhotos().length);
-    if (y === null) return `${count} · ${yearRange}`;
-    if (m === null) return `${count} · ${y}`;
-    return `${count} · ${MONTH_NAMES_FULL[m]} ${y}`;
-  });
-
   return (
     <div id="top" class="archive-shell">
       <a class="skip-link" href="#main">
@@ -259,8 +248,10 @@ export function App() {
         </h1>
 
         <div class="masthead-aside">
+          <a class="brand-mark" href="https://maranix.in" aria-label="Back to maranix.in">
+            <BrandMark size={48} />
+          </a>
           <p class="masthead-sub">Light, shadow, and quiet frames.</p>
-          <span class="masthead-stats">{activeFilterSummary()}</span>
         </div>
       </section>
 
@@ -271,13 +262,6 @@ export function App() {
         class="archive-rail"
       >
         <div class="rail-inner">
-          <div class="rail-col rail-id">
-            <a class="brand-mark" href="https://maranix.in" aria-label="Back to maranix.in">
-              <BrandMark size={24} />
-              <span class="rail-home-label">maranix.in</span>
-            </a>
-          </div>
-
           <nav class="rail-col rail-years" aria-label="Filter by year">
             <button
               type="button"
