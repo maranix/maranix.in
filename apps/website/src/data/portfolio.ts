@@ -1,5 +1,10 @@
 export type ProjectCategory = "all" | "systems" | "mobile" | "design";
 
+export interface ProjectSpec {
+  label: string;
+  value: string;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -7,11 +12,13 @@ export interface ProjectItem {
   category: Exclude<ProjectCategory, "all">;
   tagline: string;
   summary: string;
+  specs: ProjectSpec[];
   metrics: string[];
   stack: string[];
-  accent: "primary" | "secondary" | "warm";
-  href?: string;
-  hrefLabel?: string;
+  href: string;
+  hrefLabel: string;
+  packageHref?: string;
+  packageLabel?: string;
 }
 
 export interface ExperienceItem {
@@ -28,20 +35,18 @@ export interface SkillGroup {
 }
 
 export const PROFILE = {
-  moniker: "./maranix",
   name: "Raman Verma",
   location: "Lucknow, India",
-  status: "Available for hire",
+  status: "Available for work",
   email: "ramanverma4183@gmail.com",
-  headline: "Mobile & Systems Engineer",
+  headline: "Mobile and systems engineer",
   intro:
-    "Pragmatic, context-driven engineer crafting fast, scalable software, zero-codegen developer tools, and optical-first interfaces.",
+    "I build fast mobile apps and developer tools for Dart and Flutter, and work across TypeScript, Jetpack Compose, and SwiftUI.",
   links: {
     resume: "https://www.maranix.in/resume",
     github: "https://github.com/maranix",
     twitter: "https://x.com/its_maranix",
     linkedin: "https://linkedin.com/in/maranix",
-    dichroic: "https://dichroic.maranix.in",
     photos: "https://photos.maranix.in",
   },
 } as const;
@@ -52,76 +57,76 @@ export const PROJECTS: ProjectItem[] = [
     title: "Circuitry",
     year: "2026",
     category: "systems",
-    tagline: "DAG-Based Dependency Injection Engine & DevTools Ecosystem",
+    tagline: "Graph-based dependency injection and lifecycle management for Dart and Flutter.",
     summary:
-      "Published a 4-package monorepo featuring a ~28 KB zero-codegen DAG DI engine with sub-30ns lookups (35M+ ops/sec), parallel async wave resolution with fail-fast rollback, reverse-topological disposal, a Dart analyzer plugin for static DAG checks, and an interactive DevTools DAG canvas.",
-    metrics: ["~28 KB core", "<30ns lookup", "35M+ ops/sec"],
-    stack: ["Dart", "Flutter", "Analyzer Plugin", "DevTools"],
-    accent: "primary",
-    href: "https://github.com/maranix",
-    hrefLabel: "View on GitHub",
-  },
-  {
-    id: "dichroic",
-    title: "Dichroic",
-    year: "2026",
-    category: "design",
-    tagline: "Zero-Idle Optical Design System & WebGL2 SDF Primitives",
-    summary:
-      "A borderless, variable-mass design system built on OKLab polarity shaders, critically damped spring physics (0 FPS at rest), and surface-tension SDF micro-controls. Powers this portfolio with Mona Sans variable axes and WebGL2 surfaces.",
-    metrics: ["0 FPS at rest", "OKLab polarity", "smin SDF"],
-    stack: ["WebGL2", "GLSL", "Web Components", "Mona Sans"],
-    accent: "secondary",
-    href: "https://dichroic.maranix.in",
-    hrefLabel: "dichroic.maranix.in",
+      "Circuitry models your app's services as a directed acyclic graph. Before initializing anything, Circuit.build() validates dependencies and dependents to catch missing, duplicate, and circular wiring with exact cycle paths. Independent async services start in parallel, failed startups roll back partially created instances, and disposal runs in reverse dependency order from leaves to roots.",
+    specs: [
+      { label: "Key API", value: "Wire, AsyncWire, TriggerWire, Circuit.build()" },
+      { label: "Companions", value: "circuitry_flutter, circuitry_devtools_extension" },
+      { label: "Runtime", value: "Dart 3.14+ · enum-tagged keys" },
+      { label: "Inspection", value: "dependentsOf(), toMermaid(), toJson()" },
+    ],
+    metrics: ["~28 KB core", "<30 ns lookup", "35M+ ops/sec"],
+    stack: ["Dart", "Flutter", "Analyzer plugin", "DevTools"],
+    href: "https://github.com/maranix/circuitry",
+    hrefLabel: "GitHub",
+    packageHref: "https://pub.dev/packages/circuitry",
+    packageLabel: "pub.dev",
   },
   {
     id: "analyzer-kit",
     title: "Analyzer Kit",
     year: "2026",
     category: "systems",
-    tagline: "Dart Analysis Server Plugin for Zero-Codegen Modeling",
+    tagline: "A Dart analyzer plugin that keeps model boilerplate in sync via editor quick fixes.",
     summary:
-      "Published analyzer_kit v2.0.0 to eliminate build_runner overhead by generating copyWith, equality, toString, and JSON serialization via IDE quick fixes. Built single-pass lint rules with out-of-sync field drift detection, generic classes, and Dart 3.14+ primary constructors.",
-    metrics: ["v2.0.0", "Zero build_runner", "Single-pass lint"],
+      "Annotate a class with @CopyWith, @OverrideEquality, @OverrideToString, @Serialize, @Deserialize, or a reusable CompositeAnnotation bundle. Analyzer Kit flags missing methods as errors and catches field or signature drift as warnings directly in your editor. Apply a quick fix to insert or update copyWith, ==, hashCode, toString, toMap, and fromMap in place, with @Ignore and @Redact for sensitive or excluded fields.",
+    specs: [
+      { label: "Packages", value: "analyzer_kit, analyzer_kit_annotation" },
+      { label: "Version", value: "2.0.0 · Dart 3.14+" },
+      { label: "Serialization", value: "DateTime, Uri, Duration, BigInt, enums, nested models" },
+      { label: "Language support", value: "Generics, inheritance, primary constructors" },
+    ],
+    metrics: ["6 quick fixes", "6 regenerate assists", "Single-pass AST"],
     stack: ["Dart", "Analysis Server", "AST"],
-    accent: "warm",
-    href: "https://github.com/maranix",
-    hrefLabel: "View on GitHub",
+    href: "https://github.com/maranix/analyzer_kit",
+    hrefLabel: "GitHub",
+    packageHref: "https://pub.dev/packages/analyzer_kit",
+    packageLabel: "pub.dev",
   },
 ];
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
     company: "Unstudio.ai",
-    role: "Contract Flutter Engineer",
-    period: "Apr 2025 — Aug 2025",
+    role: "Flutter Engineer (Contract)",
+    period: "Apr 2025 – Aug 2025",
     location: "Remote",
     highlights: [
-      "Architected and delivered a production mobile app from zero to public beta as the sole core client engineer.",
-      "Built the client-side orchestrator for ML-powered Virtual Try-On, managing multi-angle media uploads and async outfit generation flows.",
-      "Implemented aggressive media caching and custom rendering optimizations for smooth 60 FPS media-heavy transitions.",
-      "Built observability with Sentry and Mixpanel and authored architectural documentation.",
+      "Built and shipped the production mobile app to public beta as the sole client engineer.",
+      "Implemented the client-side flow for ML virtual try-on, handling multi-angle image uploads and asynchronous outfit generation.",
+      "Added image caching and rendering optimizations to keep media-heavy transitions at 60 FPS.",
+      "Set up crash and event tracking with Sentry and Mixpanel, and documented the app architecture.",
     ],
   },
   {
     company: "Grad Clubs",
     role: "Software Engineering Intern",
-    period: "Mar 2023 — Jun 2023",
+    period: "Mar 2023 – Jun 2023",
     location: "Remote",
     highlights: [
-      "Directed cross-platform development and deployment of the iOS and Android app with a modular architecture.",
-      "Reduced cold startup latency by profiling the Dart VM, parallelizing sequential initialization with Future.wait, and migrating to lazy-loaded widget trees.",
+      "Built and released modular features across the iOS and Android apps.",
+      "Cut cold startup time by profiling the Dart VM, running initialization tasks in parallel with Future.wait, and deferring widget tree construction.",
     ],
   },
   {
     company: "Ghootmee Technology",
     role: "Software Engineering Intern",
-    period: "Feb 2022 — May 2022",
+    period: "Feb 2022 – May 2022",
     location: "Remote",
     highlights: [
-      "Built interactive Flutter UI modules and user discovery flows for an event management platform.",
-      "Designed a resilient client-side data layer over GraphQL, minimizing payload sizes and ensuring real-time state sync.",
+      "Built Flutter UI screens and discovery flows for an event management app.",
+      "Built a GraphQL client layer to shrink response payloads and keep app state synchronized in real time.",
     ],
   },
 ];
@@ -132,19 +137,19 @@ export const SKILLS: SkillGroup[] = [
     items: ["Dart", "TypeScript", "JavaScript"],
   },
   {
-    label: "Mobile & UI",
-    items: ["Flutter (Primary)", "React Native", "Jetpack Compose", "SwiftUI", "Web Components"],
+    label: "Mobile and UI",
+    items: ["Flutter (primary)", "React Native", "Jetpack Compose", "SwiftUI", "Web Components"],
   },
   {
-    label: "State & Architecture",
+    label: "State and architecture",
     items: ["BLoC", "Riverpod", "Provider", "MVVM", "MVI", "MVC"],
   },
   {
-    label: "Backend & Cloud",
+    label: "Backend and cloud",
     items: ["REST APIs", "GraphQL", "Firebase", "AWS", "Supabase"],
   },
   {
-    label: "DevOps & Tooling",
+    label: "Tools and observability",
     items: [
       "Git",
       "GitHub Actions",

@@ -2,227 +2,247 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <title>Raman Verma — ./maranix</title>
+    <title>Raman Verma</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="description"
-      content="Raman Verma (maranix) — Mobile & Systems Engineer building Flutter apps, zero-codegen Dart tooling, and optical-first interfaces."
+      content="Raman Verma builds mobile applications and developer tools for Dart and Flutter, working with TypeScript, Jetpack Compose, and SwiftUI."
     />
-    <script>
-      try {
-        var t = localStorage.getItem("dichroic-theme");
-        if (t === "dark" || t === "light") {
-          document.documentElement.dataset.theme = t;
-          document.documentElement.style.colorScheme = t;
-        }
-      } catch (e) {}
-    </script>
-    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles/site.css" />
   </head>
   <body>
-    <div id="hero-stage" class="band band--primary hero-stage-band">
-      <header class="site-nav-wrap">
-        <div class="container site-nav">
-          <a class="brand-mark" href="#top">./MARANIX</a>
-          <nav class="nav-links" aria-label="Primary">
-            <a class="nav-link" href="#about">Introduction</a>
-            <a class="nav-link" href="#work">Some Works</a>
-            <a class="nav-link" href="#experience">Work Experience</a>
-            <a class="nav-link" href="#tools">Tools &amp; Tech</a>
-            <a class="nav-link" href="#photos">Photos</a>
-            <a class="nav-link" href="#contact">Contact</a>
-          </nav>
-          <div class="theme-toggle-wrap">
-            <span id="theme-toggle-label" class="eyebrow">Dark</span>
-            <button
-              id="theme-toggle"
-              class="comp-toggle comp-toggle-compact"
-              type="button"
-              role="switch"
-              aria-checked="true"
-              aria-label="Toggle color theme"
-            >
-              <canvas class="comp-toggle-canvas" aria-hidden="true"></canvas>
-            </button>
-          </div>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <main id="main">
+      <!-- ==================== OPENING SPREAD (Full-Viewport Bone Poster) ==================== -->
+      <section id="top" class="opening" aria-label="Introduction">
+        <div class="opening-wordmark-wrap">
+          <h1 class="opening-wordmark" id="kinetic-wordmark" aria-label="Raman Verma">
+            <span class="k-line" data-kinetic-line>Raman</span>
+            <span class="k-line" data-kinetic-line>Verma</span>
+          </h1>
         </div>
-      </header>
 
-      <section id="top" class="hero-band" aria-labelledby="hero-name">
-        <div class="container">
-          <h1 id="hero-name" class="mega-name">Raman Verma</h1>
+        <!-- Sticky Architectural Rail (Lives BELOW the wordmark; solid opaque when docked) -->
+        <header class="site-rail" id="site-header">
+          <div class="rail-inner">
+            <div class="rail-col rail-id">
+              <a class="brand-mark" href="#top" aria-label="Raman Verma, back to top">
+                <svg
+                  class="rv-mark"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 64 64"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <rect x="5.3" y="12" width="11.5" height="40" />
+                  <path d="M20.3 12 H31.8 V44.17 A6.8 6.8 0 0 0 20.3 44.17 Z" />
+                  <circle cx="26.05" cy="47.8" r="4.2" />
+                  <rect x="35.3" y="12" width="11.5" height="40" />
+                  <circle cx="53.5" cy="17.2" r="5.2" />
+                </svg>
+              </a>
+              <span class="rail-role">Mobile and systems engineer</span>
+            </div>
 
-          <div class="hero-subbar">
-            <span>Mobile &amp; Systems Engineer</span>
-            <span>Lucknow, India</span>
-            <a href="mailto:ramanverma4183@gmail.com" class="subbar-link">
-              ramanverma4183@gmail.com ↗
-            </a>
+            <nav class="site-nav rail-col" aria-label="Primary">
+              <button
+                class="menu-button"
+                type="button"
+                popovertarget="site-menu"
+                popovertargetaction="toggle"
+                aria-controls="site-menu"
+              >
+                <span>Menu</span>
+              </button>
+
+              <ul id="site-menu" class="site-menu" popover="auto">
+                <li><a href="#work">Work</a></li>
+                <li><a href="#experience">Experience</a></li>
+                <li><a href="#photos">Photos</a></li>
+                <li><a href="#contact">Contact</a></li>
+              </ul>
+            </nav>
+
+            <div class="rail-col rail-loc">
+              <span class="rail-place">Lucknow, India</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Balanced 2-Column Poster Band -->
+        <div class="opening-index">
+          <div class="opening-col opening-focus">
+            <p class="opening-lead">
+              I build fast mobile apps and developer tools for Dart and Flutter, and work across
+              TypeScript, Jetpack Compose, and SwiftUI.
+            </p>
           </div>
 
-          <div id="about" class="about-split reveal-block">
-            <div class="about-mark-col">
-              <div class="dichroic-asterisk" aria-hidden="true">✳</div>
-            </div>
-            <div class="about-copy-col">
-              <h2 class="about-headline">
-                WORKING AT THE INTERSECTION OF SYSTEMS &amp; MOBILE, CRAFTING FAST SOFTWARE,
-                ZERO-CODEGEN TOOLING &amp; OPTICAL INTERFACES.
-              </h2>
-              <div class="about-paragraphs">
-                <p class="mass-body">
-                  I’m a pragmatic, context-driven engineer who enjoys turning complex architecture
-                  into fast, reliable products. My primary craft is Flutter and Dart tooling,
-                  alongside TypeScript, Jetpack Compose, and SwiftUI.
-                </p>
-                <p class="mass-body">
-                  From sub-30ns dependency injection engines and Dart analysis server plugins to
-                  production AI consumer apps and the Dichroic design system, I focus on
-                  performance, clarity, and thoughtful engineering from the start.
-                </p>
-                <div class="about-actions">
+          <div class="opening-col opening-availability">
+            <div class="opening-avail-body">
+              <p class="opening-sub">
+                Available for full-time and contract roles in mobile engineering, systems, and
+                developer tooling.
+              </p>
+              <div class="opening-links">
+                <a
+                  class="pill-btn is-solid"
+                  href="https://www.maranix.in/resume"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >View resume ↗</a
+                >
+                <div class="opening-inline-row">
+                  <a class="inline-link" href="#contact">Email</a>
                   <a
-                    class="d-pill d-pill--primary"
-                    href="https://www.maranix.in/resume"
+                    class="inline-link"
+                    href="https://github.com/maranix"
                     target="_blank"
                     rel="noopener noreferrer"
+                    >GitHub ↗</a
                   >
-                    View Resume ↗
-                  </a>
                   <a
-                    class="d-pill"
-                    href="https://dichroic.maranix.in"
+                    class="inline-link"
+                    href="https://linkedin.com/in/maranix"
                     target="_blank"
                     rel="noopener noreferrer"
+                    >LinkedIn ↗</a
                   >
-                    Dichroic System ↗
-                  </a>
+                  <a
+                    class="inline-link"
+                    href="https://x.com/its_maranix"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >X ↗</a
+                  >
                 </div>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </div>
 
-    <main>
-      <!-- Band 2: Selected Works + Work Experience + Tools + Photos -->
-      <section id="work" class="band band--surface" aria-label="Some Works">
-        <div class="container">
-          <div class="works-split reveal-block">
-            <div class="works-left">
-              <div class="optical-plate" data-optical-mode="lens">
-                <h2 class="optical-plate-title" data-dichroic-reactive>Some Works</h2>
-              </div>
-            </div>
+      <!-- ==================== FEATURED WORK SPREADS (Alternating Tonal Chapters) ==================== -->
+      <section id="work" class="work-band" aria-label="Selected work">
+        <portfolio-projects></portfolio-projects>
+      </section>
 
-            <div class="works-right">
-              <portfolio-projects></portfolio-projects>
-            </div>
+      <!-- ==================== EXPERIENCE: INTERACTIVE CAREER TIMELINE + LEDGER ==================== -->
+      <section id="experience" class="practice" aria-labelledby="practice-heading">
+        <div class="practice-head">
+          <h2 id="practice-heading" class="section-heading">Experience</h2>
+          <p class="section-sub">
+            Production mobile apps, media workflows, and client-side data layers built for remote
+            teams.
+          </p>
+        </div>
+
+        <!-- Horizontal 3-Role Switcher + Expansive Detail Spread -->
+        <div class="era-deck" id="era-deck">
+          <div class="era-tabs" role="tablist" aria-label="Career history" id="era-tabs"></div>
+          <div class="era-stage" id="era-stage" role="tabpanel" aria-live="polite"></div>
+        </div>
+
+        <!-- Skills & Education Asymmetric Ledger -->
+        <div class="practice-ledger">
+          <div class="ledger-pane">
+            <h3 class="ledger-heading">Technical skills</h3>
+            <div class="cap-rows" id="tools-list"></div>
           </div>
 
-          <div id="experience" class="exp-section reveal-block">
-            <div class="works-split">
-              <div class="works-left">
-                <div class="optical-plate" data-optical-mode="wake">
-                  <h2 class="optical-plate-title" data-dichroic-reactive>Work Experience</h2>
-                </div>
-              </div>
-              <div class="works-right">
-                <div id="exp-list"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="tools" class="tools-section reveal-block">
-            <div class="optical-plate optical-plate--banner" data-optical-mode="spectrum">
-              <h2 class="optical-plate-title" data-dichroic-reactive>Tools &amp; Technologies</h2>
-            </div>
-            <div id="tools-cloud" class="tools-cloud"></div>
-          </div>
-
-          <div id="photos" class="photos-section reveal-block">
-            <portfolio-photos></portfolio-photos>
+          <div class="ledger-pane ledger-pane--edu">
+            <h3 class="ledger-heading">Education</h3>
+            <div class="edu-stack" id="edu-list"></div>
           </div>
         </div>
+      </section>
+
+      <!-- ==================== DARKROOM PHOTOGRAPHY EXHIBITION ==================== -->
+      <section id="photos" class="darkroom" aria-labelledby="photos-heading">
+        <portfolio-photos></portfolio-photos>
       </section>
     </main>
 
-    <!-- Band 3: Contact + Footer (Full-Bleed Dichroic Ripple Shader) -->
-    <footer id="contact" class="band band--primary footer-band">
-      <div class="container footer-content">
-        <div class="contact-split reveal-block">
-          <div class="contact-left">
-            <h2 class="editorial-title">Contact</h2>
-          </div>
+    <!-- ==================== LUMINOUS BONE CLOSING COLOPHON ==================== -->
+    <footer id="contact" class="closing" aria-labelledby="contact-heading">
+      <div class="closing-top">
+        <span class="meta-key">Contact</span>
+        <span class="meta-key">Full-time and contract roles</span>
+      </div>
 
-          <div class="contact-right">
-            <p class="mass-body contact-sub">
-              Always open to new opportunities, collaborations, and engineering challenges that
-              bring together systems, mobile, and design.
-            </p>
-
-            <a href="mailto:ramanverma4183@gmail.com" class="contact-email-row">
-              <div>
-                <span class="contact-email-label">Email me</span>
-                <span class="contact-email-addr">ramanverma4183@gmail.com</span>
-              </div>
-              <span class="big-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
+      <div class="closing-main">
+        <h2 id="contact-heading" class="sr-only">Contact Raman Verma</h2>
+        <a class="closing-email" href="mailto:ramanverma4183@gmail.com">
+          <span class="closing-email-text">ramanverma4183@gmail.com</span>
+          <span class="closing-arrow" aria-hidden="true">↗</span>
+        </a>
+        <div class="closing-actions">
+          <button type="button" id="copy-email-btn" class="pill-btn is-solid">
+            Copy email address
+          </button>
+          <a
+            class="pill-btn is-ghost"
+            href="https://www.maranix.in/resume"
+            target="_blank"
+            rel="noopener noreferrer"
+            >View resume ↗</a
+          >
         </div>
+      </div>
 
-        <div class="footer-links-row">
-          <div class="footer-social">
-            <a
-              href="https://github.com/maranix"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nav-link"
+      <div class="closing-colophon">
+        <div class="colophon-cell colophon-brand">
+          <svg
+            class="rv-mark rv-mark--colophon"
+            width="30"
+            height="30"
+            viewBox="0 0 64 64"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="5.3" y="12" width="11.5" height="40" />
+            <path d="M20.3 12 H31.8 V44.17 A6.8 6.8 0 0 0 20.3 44.17 Z" />
+            <circle cx="26.05" cy="47.8" r="4.2" />
+            <rect x="35.3" y="12" width="11.5" height="40" />
+            <circle cx="53.5" cy="17.2" r="5.2" />
+          </svg>
+          <span>© 2026 Raman Verma</span>
+        </div>
+        <div class="colophon-cell">
+          <span class="meta-key">Location</span>
+          <span>Lucknow, India</span>
+        </div>
+        <nav class="colophon-cell colophon-links" aria-label="Footer">
+          <span class="meta-key">Elsewhere</span>
+          <div class="colophon-link-row">
+            <a href="https://github.com/maranix" target="_blank" rel="noopener noreferrer"
               >GitHub</a
             >
-            <a
-              href="https://x.com/its_maranix"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nav-link"
-              >X / Twitter</a
-            >
-            <a
-              href="https://linkedin.com/in/maranix"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nav-link"
+            <a href="https://linkedin.com/in/maranix" target="_blank" rel="noopener noreferrer"
               >LinkedIn</a
             >
-            <a
-              href="https://photos.maranix.in"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nav-link"
-              >Photos</a
-            >
-            <a
-              href="https://dichroic.maranix.in"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="nav-link"
-              >Dichroic</a
-            >
+            <a href="https://photos.maranix.in" target="_blank" rel="noopener noreferrer">Photos</a>
+            <a href="https://x.com/its_maranix" target="_blank" rel="noopener noreferrer">X</a>
           </div>
-
-          <div class="footer-nav">
-            <a href="#about" class="nav-link">Introduction</a>
-            <a href="#work" class="nav-link">Some Works</a>
-            <a href="#experience" class="nav-link">Work Experience</a>
-            <a href="#tools" class="nav-link">Tools &amp; Technologies</a>
-            <a href="#top" class="nav-link">↑ Back to Top</a>
-          </div>
+        </nav>
+        <div class="colophon-cell colophon-up-cell">
+          <a class="colophon-up" href="#top">Back to top ↑</a>
         </div>
       </div>
     </footer>
+
+    <div class="toast" id="site-toast" role="status" aria-live="polite"></div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

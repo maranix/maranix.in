@@ -1,185 +1,284 @@
-import {
-  attachMass,
-  initTheme,
-  mountLensToggle,
-  mountOpticalSurface,
-  onThemeChange,
-  registerDichroicSurface,
-  setTheme,
-  type OpticalSurfaceMode,
-} from "@maranix/dichroic";
+import { initKineticWordmark, prefersReducedMotion } from "./components/kinetic";
 import { registerPortfolioPhotos } from "./components/portfolio-photos";
 import { registerPortfolioProjects } from "./components/portfolio-projects";
-import { EXPERIENCE, type ExperienceItem } from "./data/portfolio";
+import { EDUCATION, EXPERIENCE, PROFILE, SKILLS } from "./data/portfolio";
 
-initTheme();
-registerDichroicSurface();
 registerPortfolioProjects();
 registerPortfolioPhotos();
 
-// 1. Mega Name Variable-Mass Hover
-const heroName = document.getElementById("hero-name");
-if (heroName) {
-  attachMass(heroName, { w0: 820, w1: 900, d0: 112, d1: 124 });
+let toastTimer: number | undefined;
+
+function showToast(message: string): void {
+  const toast = document.getElementById("site-toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("is-open");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("is-open"), 1900);
 }
 
-// 2. Unified Dichroic Optical Title Plates (Some Works, Work Experience, Tools, Photos)
-document.querySelectorAll<HTMLElement>(".optical-plate[data-optical-mode]").forEach((plate) => {
-  const mode = (plate.dataset.opticalMode as OpticalSurfaceMode) || "lens";
-  mountOpticalSurface(plate, {
-    mode,
-    gain: mode === "lens" ? 0.24 : mode === "spectrum" ? 0.48 : 0.7,
-    param: mode === "spectrum" ? 0.42 : mode === "lens" ? 0.78 : 0.85,
-  });
-});
+function initRailNav(): void {
+  const header = document.getElementById("site-header");
+  const inner = header?.querySelector<HTMLElement>(".rail-inner");
+  const menu = document.getElementById("site-menu");
+  if (!header || !inner || !menu) return;
 
-// 3. Full-Bleed Ripple Shaders for Header+Hero and Footer
-const heroStage = document.getElementById("hero-stage");
-if (heroStage) {
-  mountOpticalSurface(heroStage, {
-    mode: "ripple",
-    gain: 0.28,
-    param: 0.85,
-    restFocus: [0.68, 0.36],
-  });
-}
-
-const footerEl = document.getElementById("contact");
-if (footerEl) {
-  mountOpticalSurface(footerEl, {
-    mode: "ripple",
-    gain: 0.28,
-    param: 0.85,
-    restFocus: [0.72, 0.42],
-  });
-}
-
-// 4. Reactive Optical Pills (native <a> tags enhanced with Dichroic surface + mass)
-document.querySelectorAll<HTMLElement>(".d-pill").forEach((pill) => {
-  const isPrimary = pill.classList.contains("d-pill--primary");
-  mountOpticalSurface(pill, {
-    mode: isPrimary ? "field" : "ripple",
-    gain: isPrimary ? 0.55 : 0.32,
-  });
-  attachMass(pill, { w0: 500, w1: 740, d0: 94, d1: 114 });
-});
-
-// 5. Theme Toggle (smin droplet switch)
-const themeBtn = document.getElementById("theme-toggle") as HTMLButtonElement | null;
-const themeLabel = document.getElementById("theme-toggle-label");
-if (themeBtn) {
-  const initialDark = document.documentElement.dataset.theme === "dark";
-
-  const syncThemeUI = (isDark: boolean) => {
-    themeBtn.setAttribute("aria-checked", String(isDark));
-    if (themeLabel) themeLabel.textContent = isDark ? "Dark" : "Light";
+  const isPopoverOpen = () => {
+    try {
+      return menu.matches(":popover-open");
+    } catch {
+      return false;
+    }
   };
 
-  syncThemeUI(initialDark);
-  const lensCtrl = mountLensToggle(themeBtn, {
-    initial: initialDark,
-    onChange: (next) => {
-      setTheme(next ? "dark" : "light", true);
-      syncThemeUI(next);
-    },
+  let lastWidth = 0;
+
+  const updateLayout = (force = false) => {
+    const isWide = header.classList.contains("is-wide");
+    const width = header.getBoundingClientRect().width;
+    if (!force && !isWide && width <= lastWidth) return;
+    lastWidth = width;
+
+    const wasOpen = isPopoverOpen();
+    header.classList.add("is-measuring");
+    menu.removeAttribute("popover");
+    header.classList.add("is-wide");
+
+    const fits = width >= 960 && inner.scrollWidth <= inner.clientWidth + 1;
+    if (fits) {
+      menu.removeAttribute("popover");
+    } else {
+      header.classList.remove("is-wide");
+      menu.setAttribute("popover", "auto");
+      if (wasOpen && typeof menu.showPopover === "function") {
+        try {
+          menu.showPopover();
+        } catch {
+          // Ignore if already open or unsupported
+        }
+      }
+    }
+
+    requestAnimationFrame(() => header.classList.remove("is-measuring"));
+  };
+
+  const ro = new ResizeObserver(() => updateLayout(false));
+  ro.observe(header);
+  if (document.fonts?.ready) void document.fonts.ready.then(() => updateLayout(true));
+  updateLayout(true);
+
+  menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      if (menu.hasAttribute("popover") && isPopoverOpen()) menu.hidePopover();
+    });
   });
-  onThemeChange((mode) => {
-    syncThemeUI(mode === "dark");
-    lensCtrl.sync();
-  });
-}
 
-// 6. Populate Work Experience
-function createExperienceBlock(item: ExperienceItem): HTMLElement {
-  const block = document.createElement("article");
-  block.className = "exp-entry";
+  const syncDocked = () => {
+    header.classList.toggle(
+      "is-docked",
+      header.getBoundingClientRect().top <= 1 && window.scrollY > 40,
+    );
+  };
+  window.addEventListener("scroll", syncDocked, { passive: true });
+  syncDocked();
 
-  const left = document.createElement("div");
-  left.className = "exp-entry-left";
+  const navLinks = [...menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  const sections = navLinks
+    .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href") ?? ""))
+    .filter((el): el is HTMLElement => el !== null);
 
-  const company = document.createElement("h3");
-  company.className = "exp-company";
-  company.textContent = item.company;
-
-  const role = document.createElement("p");
-  role.className = "exp-role";
-  role.textContent = item.role;
-
-  const period = document.createElement("span");
-  period.className = "exp-period tabular";
-  period.textContent = `(${item.period})`;
-
-  left.append(company, role, period);
-
-  const right = document.createElement("p");
-  right.className = "exp-summary";
-  right.textContent = item.highlights.slice(0, 2).join(" ");
-
-  block.append(left, right);
-  return block;
-}
-
-const expList = document.getElementById("exp-list");
-if (expList) {
-  for (const item of EXPERIENCE) {
-    expList.appendChild(createExperienceBlock(item));
+  if (sections.length > 0 && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = `#${entry.target.id}`;
+          for (const a of navLinks) {
+            if (a.getAttribute("href") === id) a.setAttribute("aria-current", "location");
+            else a.removeAttribute("aria-current");
+          }
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px" },
+    );
+    for (const s of sections) observer.observe(s);
   }
 }
 
-// 7. Tools & Technologies Cloud
-const TOOLS = [
-  "Dart",
-  "Flutter",
-  "TypeScript",
-  "Jetpack Compose",
-  "SwiftUI",
-  "React Native",
-  "GraphQL",
-  "Firebase",
-  "AWS",
-  "Dart Analysis Server",
-  "Sentry",
-  "Mixpanel",
-  "Git",
-];
+function initEraDeck(): void {
+  const tablist = document.getElementById("era-tabs");
+  const stage = document.getElementById("era-stage");
+  if (!tablist || !stage || EXPERIENCE.length === 0) return;
 
-const toolsCloud = document.getElementById("tools-cloud");
-if (toolsCloud) {
-  TOOLS.forEach((tool, i) => {
-    const item = document.createElement("span");
-    item.className = "tool-word";
-    item.textContent = tool;
-    toolsCloud.appendChild(item);
+  const tabs: HTMLButtonElement[] = [];
 
-    if (i < TOOLS.length - 1) {
-      const sep = document.createElement("span");
-      sep.className = `tool-sep tool-sep--${["primary", "secondary", "warm"][i % 3]}`;
-      sep.setAttribute("aria-hidden", "true");
-      sep.textContent = "✳";
-      toolsCloud.appendChild(sep);
+  const renderRole = (idx: number, animate: boolean) => {
+    const item = EXPERIENCE[idx];
+    if (!item) return;
+
+    tabs.forEach((btn, i) => {
+      const selected = i === idx;
+      btn.setAttribute("aria-selected", String(selected));
+      btn.tabIndex = selected ? 0 : -1;
+    });
+
+    stage.setAttribute("aria-labelledby", tabs[idx]?.id ?? "");
+    stage.innerHTML = "";
+
+    const left = document.createElement("div");
+    left.className = "era-left";
+
+    const company = document.createElement("h3");
+    company.className = "era-company";
+    company.textContent = item.company;
+
+    const role = document.createElement("p");
+    role.className = "era-role";
+    role.textContent = item.role;
+
+    const meta = document.createElement("p");
+    meta.className = "era-meta";
+    meta.textContent = `${item.period} · ${item.location}`;
+
+    left.append(company, role, meta);
+
+    const list = document.createElement("ul");
+    list.className = "era-highlights";
+    for (const h of item.highlights) {
+      const li = document.createElement("li");
+      li.textContent = h;
+      list.appendChild(li);
+    }
+
+    stage.append(left, list);
+
+    if (animate && !prefersReducedMotion()) {
+      stage.classList.remove("is-animating");
+      stage.getBoundingClientRect();
+      stage.classList.add("is-animating");
+    }
+  };
+
+  EXPERIENCE.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = `era-tab-${idx}`;
+    btn.className = "era-tab";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-controls", "era-stage");
+    btn.setAttribute("aria-selected", String(idx === 0));
+    btn.tabIndex = idx === 0 ? 0 : -1;
+
+    const name = document.createElement("span");
+    name.className = "era-tab-company";
+    name.textContent = item.company;
+
+    const period = document.createElement("span");
+    period.className = "era-tab-period";
+    period.textContent = item.period;
+
+    btn.append(name, period);
+    btn.addEventListener("click", () => renderRole(idx, true));
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = (idx + 1) % EXPERIENCE.length;
+        tabs[next]?.focus();
+        renderRole(next, true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = (idx - 1 + EXPERIENCE.length) % EXPERIENCE.length;
+        tabs[prev]?.focus();
+        renderRole(prev, true);
+      }
+    });
+
+    tabs.push(btn);
+    tablist.appendChild(btn);
+  });
+
+  renderRole(0, false);
+}
+
+function renderLedger(): void {
+  const toolsList = document.getElementById("tools-list");
+  if (toolsList) {
+    for (const group of SKILLS) {
+      const row = document.createElement("div");
+      row.className = "cap-row";
+
+      const key = document.createElement("span");
+      key.className = "cap-row-key";
+      key.textContent = group.label;
+
+      const val = document.createElement("p");
+      val.className = "cap-row-val";
+      val.textContent = group.items.join(", ");
+
+      row.append(key, val);
+      toolsList.appendChild(row);
+    }
+  }
+
+  const eduList = document.getElementById("edu-list");
+  if (eduList) {
+    for (const edu of EDUCATION) {
+      const card = document.createElement("div");
+      card.className = "edu-card";
+
+      const top = document.createElement("div");
+      top.className = "edu-card-top";
+
+      const degree = document.createElement("p");
+      degree.className = "edu-degree";
+      degree.textContent = edu.degree;
+
+      const year = document.createElement("span");
+      year.className = "mono-label";
+      year.textContent = edu.year;
+
+      top.append(degree, year);
+
+      const school = document.createElement("p");
+      school.className = "edu-school";
+      school.textContent = `${edu.school}, ${edu.location}`;
+
+      card.append(top, school);
+      eduList.appendChild(card);
+    }
+  }
+}
+
+function initCopyEmail(): void {
+  const btn = document.getElementById("copy-email-btn");
+  if (!btn) return;
+  let resetTimer: number | undefined;
+  btn.addEventListener("click", () => {
+    const email = PROFILE.email;
+    const markCopied = () => {
+      btn.textContent = "Copied ✓";
+      showToast(`Copied ${email}`);
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        btn.textContent = "Copy email address";
+      }, 2200);
+    };
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(email)
+        .then(markCopied)
+        .catch(() => showToast(email));
+    } else {
+      showToast(email);
     }
   });
 }
 
-// 8. Scroll Reveal Fallback
-if (
-  !CSS.supports("(animation-timeline: view()) and (animation-range: entry)") &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.08 },
-  );
+initRailNav();
+initEraDeck();
+renderLedger();
+initCopyEmail();
 
-  document.querySelectorAll<HTMLElement>(".reveal-block").forEach((el) => {
-    el.classList.add("reveal-fallback");
-    observer.observe(el);
-  });
-}
+const wordmark = document.getElementById("kinetic-wordmark");
+if (wordmark) initKineticWordmark(wordmark);

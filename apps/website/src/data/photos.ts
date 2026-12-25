@@ -6,9 +6,11 @@ export interface PhotoPreview {
   year: number;
   month: number;
   previewSrc: string;
+  fullSrc: string;
   fullHref: string;
   aspectRatio: number;
   camera: string;
+  lens: string;
   settings: string;
   capturedAt: string;
 }
@@ -28,13 +30,13 @@ type GroupedPhotos = Record<string, Record<string, RawPhoto[]>>;
 
 const grouped = photosData.photos as GroupedPhotos;
 
-function withPreviewTransform(src: string, width = 640): string {
+export function withPreviewTransform(src: string, width = 800): string {
   if (!src.startsWith("http")) return src;
   const sep = src.includes("?") ? "&" : "?";
-  return `${src}${sep}tr=f-auto,w-${width},q-80`;
+  return `${src}${sep}tr=f-auto,w-${width},q-82`;
 }
 
-export function getCuratedPhotos(limit = 6): PhotoPreview[] {
+export function getCuratedPhotos(limit = 8): PhotoPreview[] {
   const all: PhotoPreview[] = [];
   const years = Object.keys(grouped)
     .map(Number)
@@ -50,14 +52,17 @@ export function getCuratedPhotos(limit = 6): PhotoPreview[] {
       const items = monthsMap[String(month)] ?? [];
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
+        const previewWidth = all.length === 0 ? 1200 : 800;
         all.push({
           id: item.id,
           year,
           month,
-          previewSrc: withPreviewTransform(item.src, 640),
+          previewSrc: withPreviewTransform(item.src, previewWidth),
+          fullSrc: withPreviewTransform(item.src, 1600),
           fullHref: `${PROFILE.links.photos}/?photo=${encodeURIComponent(item.id)}`,
           aspectRatio: item.aspectRatio,
           camera: item.camera,
+          lens: item.lens,
           settings: item.settings,
           capturedAt: item.capturedAt,
         });
@@ -67,6 +72,10 @@ export function getCuratedPhotos(limit = 6): PhotoPreview[] {
   }
 
   return all;
+}
+
+export function getPhotoById(id: string): PhotoPreview | undefined {
+  return getCuratedPhotos(50).find((p) => p.id === id);
 }
 
 export function getTotalPhotoCount(): number {
