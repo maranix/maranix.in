@@ -1,25 +1,24 @@
 import { PROFILE, PROJECTS } from "../data/portfolio";
-import {
-  createAnalyzerPlate,
-  createCircuitryPlate,
-  createPathManagerPlate,
-} from "./project-plates";
 
-function createPlateForProject(id: string): HTMLElement {
+type PlatesModule = typeof import("./project-plates");
+
+function createPlateForProject(plates: PlatesModule, id: string): HTMLElement {
   switch (id) {
     case "circuitry":
-      return createCircuitryPlate();
+      return plates.createCircuitryPlate();
     case "analyzer-kit":
-      return createAnalyzerPlate();
+      return plates.createAnalyzerPlate();
     case "path-manager":
-      return createPathManagerPlate();
+      return plates.createPathManagerPlate();
     default:
-      return createCircuitryPlate();
+      return plates.createCircuitryPlate();
   }
 }
 
 export class PortfolioProjects extends HTMLElement {
   private mounted = false;
+  private platesLoaded = false;
+  private observer: IntersectionObserver | null = null;
   private dialogEl: HTMLDialogElement | null = null;
   private activeIdx = 0;
 
@@ -27,6 +26,35 @@ export class PortfolioProjects extends HTMLElement {
     if (this.mounted) return;
     this.mounted = true;
     this.render();
+    this.schedulePlatesLoad();
+  }
+
+  private schedulePlatesLoad(): void {
+    const loadNow = () => {
+      if (this.platesLoaded) return;
+      this.platesLoaded = true;
+      this.observer?.disconnect();
+      this.observer = null;
+      void import("./project-plates").then((plates) => {
+        this.querySelectorAll<HTMLElement>(".spread-plate[data-project-id]").forEach((slot) => {
+          const id = slot.dataset.projectId ?? "";
+          slot.replaceChildren(createPlateForProject(plates, id));
+        });
+      });
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      loadNow();
+      return;
+    }
+
+    this.observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadNow();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    this.observer.observe(this);
   }
 
   private render(): void {
@@ -44,7 +72,11 @@ export class PortfolioProjects extends HTMLElement {
 
       const plate = document.createElement("div");
       plate.className = "spread-plate";
-      plate.appendChild(createPlateForProject(project.id));
+      plate.dataset.projectId = project.id;
+      const placeholder = document.createElement("div");
+      placeholder.className = "plate-placeholder";
+      placeholder.setAttribute("aria-hidden", "true");
+      plate.appendChild(placeholder);
 
       const copy = document.createElement("div");
       copy.className = "spread-copy";
@@ -269,6 +301,8 @@ export class PortfolioProjects extends HTMLElement {
 
   disconnectedCallback(): void {
     this.mounted = false;
+    this.observer?.disconnect();
+    this.observer = null;
   }
 }
 
