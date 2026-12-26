@@ -1,81 +1,7 @@
 /* Interactive engineering plates for portfolio project spreads.
  * Uses @maranix/ui spacing (--s-*), concentric radii (--r-*), and type tokens (--t-*).
- * Scoped to Obsidian (.work-spread) and Warm Limestone (.work-spread--stone) polarity.
- * All semantic spot ink tokens clear >= 4.5:1 contrast on their respective plate surfaces.
+ * Plate theme tokens, outer frame, and static Analyzer Kit table styles live in ./site.css.
  */
-
-.work-spread {
-  --pl-canvas: #0f1116;
-  --pl-card: #161922;
-  --pl-card-elev: #1d212d;
-  --pl-border: rgba(243, 241, 235, 0.16);
-  --pl-border-strong: rgba(243, 241, 235, 0.3);
-  --pl-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 64px -38px rgba(0, 0, 0, 0.8);
-
-  --pl-cobalt: #7cb7ff;
-  --pl-cobalt-bg: rgba(124, 183, 255, 0.12);
-  --pl-emerald: #5ee0a8;
-  --pl-emerald-bg: rgba(94, 224, 168, 0.11);
-  --pl-amber: #f7c25c;
-  --pl-amber-bg: rgba(247, 194, 92, 0.12);
-  --pl-crimson: #ff828c;
-  --pl-crimson-bg: rgba(255, 130, 140, 0.12);
-  --pl-muted: #9aa1b2;
-  --pl-soft: #cfd4e0;
-  --pl-pill-bg: rgba(243, 241, 235, 0.055);
-  --pl-edge-idle: rgba(243, 241, 235, 0.28);
-}
-
-.work-spread--stone {
-  --pl-canvas: #efede6;
-  --pl-card: #faf9f5;
-  --pl-card-elev: #ffffff;
-  --pl-border: rgba(11, 12, 14, 0.16);
-  --pl-border-strong: rgba(11, 12, 14, 0.34);
-  --pl-shadow: 0 24px 56px -34px rgba(11, 12, 14, 0.22), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
-
-  --pl-cobalt: #1346b8;
-  --pl-cobalt-bg: rgba(19, 70, 184, 0.085);
-  --pl-emerald: #0b6b3e;
-  --pl-emerald-bg: rgba(11, 107, 62, 0.09);
-  --pl-amber: #8a4b00;
-  --pl-amber-bg: rgba(138, 75, 0, 0.09);
-  --pl-crimson: #b01f2b;
-  --pl-crimson-bg: rgba(176, 31, 43, 0.09);
-  --pl-muted: #525663;
-  --pl-soft: #262932;
-  --pl-pill-bg: rgba(11, 12, 14, 0.045);
-  --pl-edge-idle: rgba(11, 12, 14, 0.3);
-}
-
-/* ---------- Plate Outer Frame (Concentric: --r-surface - --s-base = --r-control) ---------- */
-.plate {
-  position: relative;
-  border: 1px solid var(--pl-border);
-  border-radius: var(--r-surface);
-  background-color: var(--pl-canvas);
-  box-shadow: var(--pl-shadow);
-  padding: var(--s-base);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-base);
-}
-
-.plate-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-tight) var(--s-base);
-  padding-bottom: var(--s-tight);
-  border-bottom: 1px solid var(--sp-line);
-}
-
-.plate-caption {
-  font-family: var(--font-mono);
-  font-size: var(--t-code);
-  font-weight: 600;
-  color: var(--sp-ink);
-}
 
 /* ---------- Shared Toolbars, Pills & Readout Strip ---------- */
 .plate-toolbar {
@@ -439,63 +365,6 @@
   opacity: 0.34;
 }
 
-/* ---------- Analyzer Kit: Annotations Table ---------- */
-.matrix-shell {
-  border: 1px solid var(--pl-border);
-  border-radius: var(--r-control);
-  background: var(--pl-card);
-  overflow-x: auto;
-}
-
-.plate-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--t-code);
-  text-align: start;
-}
-
-.plate-table th,
-.plate-table td {
-  padding: calc(var(--s-tight) * 1.25) var(--s-base);
-  border-bottom: 1px solid var(--sp-line);
-  vertical-align: top;
-}
-
-.plate-table tr:last-child th,
-.plate-table tr:last-child td {
-  border-bottom: 0;
-}
-
-.plate-table thead th {
-  font-family: var(--font-mono);
-  font-size: var(--t-micro);
-  font-weight: 600;
-  color: var(--pl-muted);
-  background: var(--pl-card-elev);
-  text-align: start;
-  white-space: nowrap;
-}
-
-.plate-table thead th:first-child,
-.plate-table tbody th[scope="row"] {
-  text-align: start;
-}
-
-.cell-mono {
-  font-family: var(--font-mono);
-  font-size: var(--t-code);
-  font-weight: 600;
-  color: var(--sp-ink);
-  white-space: nowrap;
-}
-
-.cell-mono-sub {
-  font-family: var(--font-mono);
-  font-size: var(--t-micro);
-  color: var(--pl-cobalt);
-  white-space: nowrap;
-}
-
 /* ---------- Path Manager: Native FFI Bridge ---------- */
 .pm-wrap {
   display: flex;
@@ -680,12 +549,10 @@
 }
 
 @media (forced-colors: active) {
-  .plate,
   .dag-card,
   .plate-readout,
   .bridge-tier,
   .pm-paths,
-  .matrix-shell,
   .phase-pill {
     border: 1px solid CanvasText;
   }

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { defineConfig, transformWithEsbuild, type Plugin } from "vite-plus";
+import { injectPrerenderedHtml } from "./prerender.ts";
 
 const CRITICAL_LINK_RE =
   /<link\s+[^>]*rel=["']stylesheet["'][^>]*href=["']\.\/src\/styles\/critical\.css["'][^>]*\/?>\s*/i;
@@ -75,6 +76,22 @@ function criticalCssPlugins(): Plugin[] {
   return [stripCriticalPre, inlineAndDeferPost];
 }
 
+function prerenderPlugin(): Plugin {
+  let rootDir = process.cwd();
+  return {
+    name: "prerender-static-html",
+    configResolved(config) {
+      rootDir = config.root;
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        return injectPrerenderedHtml(html, rootDir);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [...criticalCssPlugins()],
+  plugins: [prerenderPlugin(), ...criticalCssPlugins()],
 });

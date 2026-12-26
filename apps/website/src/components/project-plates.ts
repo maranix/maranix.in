@@ -548,49 +548,6 @@ export function createCircuitryPlate(): HTMLElement {
 }
 
 /* --------------------------------------------------------------------------
- * Analyzer Kit — Annotations Reference Table
- * -------------------------------------------------------------------------- */
-
-export function createAnalyzerPlate(): HTMLElement {
-  const wrap = el("div", "matrix-shell");
-  const table = el("table", "plate-table");
-  table.appendChild(el("caption", "sr-only", "Analyzer Kit annotations and diagnostic rules"));
-
-  const thead = el("thead");
-  const hr = el("tr");
-  for (const h of ["Annotation", "Generates / scope", "Rule / behavior"]) {
-    const th = el("th", "", h);
-    th.scope = "col";
-    hr.appendChild(th);
-  }
-  thead.appendChild(hr);
-
-  const tbody = el("tbody");
-  const rows: [string, string, string][] = [
-    ["@CopyWith", "copyWith()", "Missing error + out_of_sync drift warning"],
-    ["@OverrideEquality", "==, hashCode", "Deep collection equality (opt-out supported)"],
-    ["@OverrideToString", "toString()", "Masks fields marked with @Redact"],
-    ["@Serialize", "toMap / toJson", "DateTime, Uri, Duration, BigInt, enums"],
-    ["@Deserialize", "fromMap / fromJson", "Handles generics & nested models"],
-    ["@Ignore", "All annotations", "Excludes a field from generated methods"],
-    ["@Redact", "@OverrideToString", "Masks a sensitive field value in toString()"],
-  ];
-
-  for (const [ann, gen, rule] of rows) {
-    const tr = el("tr");
-    const th = el("th", "cell-mono", ann);
-    th.scope = "row";
-    tr.append(th, el("td", "cell-mono-sub", gen), el("td", "", rule));
-    tbody.appendChild(tr);
-  }
-
-  table.append(thead, tbody);
-  wrap.appendChild(table);
-
-  return createPlateFrame("analyzer", "Annotations", wrap);
-}
-
-/* --------------------------------------------------------------------------
  * Path Manager — Interactive Native FFI Bridge Explorer
  * -------------------------------------------------------------------------- */
 

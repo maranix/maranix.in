@@ -1,10 +1,4 @@
 import { initKineticWordmark, prefersReducedMotion } from "@maranix/ui/kinetic";
-import { registerPortfolioPhotos } from "./components/portfolio-photos";
-import { registerPortfolioProjects } from "./components/portfolio-projects";
-import { EDUCATION, EXPERIENCE, PROFILE, SKILLS } from "./data/portfolio";
-
-registerPortfolioProjects();
-registerPortfolioPhotos();
 
 let toastTimer: number | undefined;
 
@@ -15,6 +9,26 @@ function showToast(message: string): void {
   toast.classList.add("is-open");
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove("is-open"), 1900);
+}
+
+function attachDialogLightDismiss(dlg: HTMLDialogElement): void {
+  dlg.addEventListener("close", () => {
+    dlg.returnValue = "";
+  });
+
+  if ("closedBy" in HTMLDialogElement.prototype) return;
+
+  const outside = (e: PointerEvent) => {
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  dlg.addEventListener("pointerdown", (e) => {
+    pressedOutside = outside(e);
+  });
+  dlg.addEventListener("pointerup", (e) => {
+    if (pressedOutside && outside(e)) dlg.close();
+  });
 }
 
 function initRailNav(): void {
@@ -62,16 +76,16 @@ function initRailNav(): void {
     requestAnimationFrame(() => header.classList.remove("is-measuring"));
   };
 
-  const ro = new ResizeObserver(() => updateLayout(false));
-  ro.observe(header);
+  new ResizeObserver(() => updateLayout(false)).observe(header);
   if (document.fonts?.ready) void document.fonts.ready.then(() => updateLayout(true));
   updateLayout(true);
 
-  menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+  const navLinks = [...menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+  for (const link of navLinks) {
     link.addEventListener("click", () => {
       if (menu.hasAttribute("popover") && isPopoverOpen()) menu.hidePopover();
     });
-  });
+  }
 
   const syncDocked = () => {
     header.classList.toggle(
@@ -82,7 +96,6 @@ function initRailNav(): void {
   window.addEventListener("scroll", syncDocked, { passive: true });
   syncDocked();
 
-  const navLinks = [...menu.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
   const sections = navLinks
     .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href") ?? ""))
     .filter((el): el is HTMLElement => el !== null);
@@ -106,163 +119,236 @@ function initRailNav(): void {
 }
 
 function initEraDeck(): void {
-  const tablist = document.getElementById("era-tabs");
-  const stage = document.getElementById("era-stage");
-  if (!tablist || !stage || EXPERIENCE.length === 0) return;
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("#era-tabs .era-tab")];
+  const panels = [...document.querySelectorAll<HTMLElement>("#era-deck .era-stage")];
+  if (tabs.length === 0 || panels.length === 0) return;
 
-  const tabs: HTMLButtonElement[] = [];
-
-  const renderRole = (idx: number, animate: boolean) => {
-    const item = EXPERIENCE[idx];
-    if (!item) return;
-
+  const select = (idx: number, focus = false) => {
     tabs.forEach((btn, i) => {
       const selected = i === idx;
       btn.setAttribute("aria-selected", String(selected));
       btn.tabIndex = selected ? 0 : -1;
+      if (selected && focus) btn.focus();
     });
 
-    stage.setAttribute("aria-labelledby", tabs[idx]?.id ?? "");
-    stage.innerHTML = "";
-
-    const left = document.createElement("div");
-    left.className = "era-left";
-
-    const company = document.createElement("h3");
-    company.className = "era-company";
-    company.textContent = item.company;
-
-    const role = document.createElement("p");
-    role.className = "era-role";
-    role.textContent = item.role;
-
-    const meta = document.createElement("p");
-    meta.className = "era-meta";
-    meta.textContent = `${item.period} · ${item.location}`;
-
-    const summary = document.createElement("p");
-    summary.className = "era-summary";
-    summary.textContent = item.summary;
-
-    const stack = document.createElement("p");
-    stack.className = "era-stack";
-    stack.textContent = item.stack.join(" · ");
-
-    left.append(company, role, meta, summary, stack);
-
-    const list = document.createElement("ul");
-    list.className = "era-highlights";
-    for (const h of item.highlights) {
-      const li = document.createElement("li");
-      li.textContent = h;
-      list.appendChild(li);
-    }
-
-    stage.append(left, list);
-
-    if (animate && !prefersReducedMotion()) {
-      stage.classList.remove("is-animating");
-      stage.getBoundingClientRect();
-      stage.classList.add("is-animating");
-    }
+    panels.forEach((panel, i) => {
+      const active = i === idx;
+      panel.hidden = !active;
+      if (active && !prefersReducedMotion()) {
+        panel.classList.remove("is-animating");
+        panel.getBoundingClientRect();
+        panel.classList.add("is-animating");
+      }
+    });
   };
 
-  EXPERIENCE.forEach((item, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = `era-tab-${idx}`;
-    btn.className = "era-tab";
-    btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-controls", "era-stage");
-    btn.setAttribute("aria-selected", String(idx === 0));
-    btn.tabIndex = idx === 0 ? 0 : -1;
-
-    const name = document.createElement("span");
-    name.className = "era-tab-company";
-    name.textContent = item.company;
-
-    const period = document.createElement("span");
-    period.className = "era-tab-period";
-    period.textContent = item.period;
-
-    btn.append(name, period);
-    btn.addEventListener("click", () => renderRole(idx, true));
+  tabs.forEach((btn, idx) => {
+    btn.addEventListener("click", () => select(idx));
     btn.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        const next = (idx + 1) % EXPERIENCE.length;
-        tabs[next]?.focus();
-        renderRole(next, true);
+        select((idx + 1) % tabs.length, true);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        const prev = (idx - 1 + EXPERIENCE.length) % EXPERIENCE.length;
-        tabs[prev]?.focus();
-        renderRole(prev, true);
+        select((idx - 1 + tabs.length) % tabs.length, true);
       }
     });
-
-    tabs.push(btn);
-    tablist.appendChild(btn);
   });
-
-  renderRole(0, false);
 }
 
-function renderLedger(): void {
-  const toolsList = document.getElementById("tools-list");
-  if (toolsList) {
-    for (const group of SKILLS) {
-      const row = document.createElement("div");
-      row.className = "cap-row";
+function initProjectDrawer(): void {
+  const dlg = document.getElementById("project-drawer") as HTMLDialogElement | null;
+  const spreads = [...document.querySelectorAll<HTMLElement>(".work-spread[data-project-meta]")];
+  if (!dlg || spreads.length === 0) return;
 
-      const key = document.createElement("span");
-      key.className = "cap-row-key";
-      key.textContent = group.label;
+  attachDialogLightDismiss(dlg);
 
-      const val = document.createElement("p");
-      val.className = "cap-row-val";
-      val.textContent = group.items.join(", ");
+  let activeIdx = 0;
+  const year = dlg.querySelector<HTMLElement>("#drawer-year");
+  const title = dlg.querySelector<HTMLElement>("#drawer-title");
+  const tagline = dlg.querySelector<HTMLElement>("#drawer-tagline");
+  const summary = dlg.querySelector<HTMLElement>("#drawer-summary");
+  const category = dlg.querySelector<HTMLElement>("#drawer-category");
+  const stack = dlg.querySelector<HTMLElement>("#drawer-stack");
+  const metrics = dlg.querySelector<HTMLElement>("#drawer-metrics");
+  const link = dlg.querySelector<HTMLAnchorElement>("#drawer-link");
+  const pkgLink = dlg.querySelector<HTMLAnchorElement>("#drawer-pkg-link");
 
-      row.append(key, val);
-      toolsList.appendChild(row);
+  const open = (idx: number) => {
+    const spread = spreads[idx];
+    if (!spread) return;
+    activeIdx = idx;
+
+    const meta = JSON.parse(spread.dataset.projectMeta ?? "{}") as {
+      version?: string;
+      category?: string;
+      stack?: string;
+      metrics?: string[];
+    };
+    const repo = spread.querySelector<HTMLAnchorElement>("[data-drawer-repo]");
+    const pkg = spread.querySelector<HTMLAnchorElement>("[data-drawer-pkg]");
+
+    if (year) year.textContent = meta.version ?? "";
+    if (title) title.textContent = spread.querySelector(".spread-title")?.textContent ?? "";
+    if (tagline) tagline.textContent = spread.querySelector(".spread-tagline")?.textContent ?? "";
+    if (summary) summary.textContent = spread.querySelector(".spread-summary")?.textContent ?? "";
+    if (category) category.textContent = meta.category ?? "";
+    if (stack) stack.textContent = meta.stack ?? "";
+
+    if (metrics) {
+      metrics.replaceChildren(
+        ...(meta.metrics ?? []).map((m) => {
+          const item = document.createElement("div");
+          item.className = "drawer-metric";
+          const dd = document.createElement("dd");
+          dd.textContent = m;
+          item.appendChild(dd);
+          return item;
+        }),
+      );
     }
+
+    if (pkgLink) {
+      if (pkg) {
+        pkgLink.href = pkg.href;
+        pkgLink.textContent = pkg.textContent ?? "";
+        pkgLink.hidden = false;
+      } else {
+        pkgLink.hidden = true;
+      }
+    }
+
+    if (link && repo) {
+      link.href = repo.href;
+      link.textContent = repo.textContent ?? "";
+      link.hidden = false;
+    }
+
+    if (!dlg.open) dlg.showModal();
+  };
+
+  document.querySelectorAll<HTMLButtonElement>("[data-open-drawer]").forEach((btn) => {
+    btn.addEventListener("click", () => open(Number(btn.dataset.openDrawer)));
+  });
+  dlg.querySelector("#drawer-prev")?.addEventListener("click", () => {
+    open((activeIdx - 1 + spreads.length) % spreads.length);
+  });
+  dlg.querySelector("#drawer-next")?.addEventListener("click", () => {
+    open((activeIdx + 1) % spreads.length);
+  });
+}
+
+function initInteractivePlates(): void {
+  const work = document.getElementById("work");
+  const slots = [...document.querySelectorAll<HTMLElement>(".spread-plate[data-project-id]")];
+  if (!work || slots.length === 0) return;
+
+  let loaded = false;
+  let observer: IntersectionObserver | null = null;
+
+  const load = () => {
+    if (loaded) return;
+    loaded = true;
+    observer?.disconnect();
+    observer = null;
+    void import("./components/project-plates").then((plates) => {
+      for (const slot of slots) {
+        if (slot.dataset.projectId === "circuitry") {
+          slot.replaceChildren(plates.createCircuitryPlate());
+        } else if (slot.dataset.projectId === "path-manager") {
+          slot.replaceChildren(plates.createPathManagerPlate());
+        }
+      }
+    });
+  };
+
+  if (!("IntersectionObserver" in window)) {
+    load();
+    return;
   }
 
-  const eduList = document.getElementById("edu-list");
-  if (eduList) {
-    for (const edu of EDUCATION) {
-      const card = document.createElement("div");
-      card.className = "edu-card";
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) load();
+    },
+    { rootMargin: "800px 0px" },
+  );
+  observer.observe(work);
+}
 
-      const top = document.createElement("div");
-      top.className = "edu-card-top";
+function initPhotoGallery(): void {
+  const strip = document.querySelector<HTMLElement>("#photos .film-strip");
+  const frames = [...document.querySelectorAll<HTMLButtonElement>("#photos .film-frame")];
+  const dlg = document.getElementById("photo-lightbox") as HTMLDialogElement | null;
 
-      const degree = document.createElement("p");
-      degree.className = "edu-degree";
-      degree.textContent = edu.degree;
-
-      const year = document.createElement("span");
-      year.className = "mono-label";
-      year.textContent = edu.year;
-
-      top.append(degree, year);
-
-      const school = document.createElement("p");
-      school.className = "edu-school";
-      school.textContent = `${edu.school}, ${edu.location}`;
-
-      card.append(top, school);
-      eduList.appendChild(card);
-    }
+  if (strip) {
+    document.querySelectorAll<HTMLButtonElement>("[data-strip-scroll]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = Number(btn.dataset.stripScroll);
+        strip.scrollBy({
+          left: dir * Math.round(strip.clientWidth * 0.65),
+          behavior: prefersReducedMotion() ? "instant" : "smooth",
+        });
+      });
+    });
   }
+
+  if (!dlg || frames.length === 0) return;
+
+  attachDialogLightDismiss(dlg);
+
+  let activeIdx = 0;
+  const img = dlg.querySelector<HTMLImageElement>("#lb-img");
+  const date = dlg.querySelector<HTMLElement>("#lb-date");
+  const settings = dlg.querySelector<HTMLElement>("#lb-settings");
+  const camera = dlg.querySelector<HTMLElement>("#lb-camera");
+  const ext = dlg.querySelector<HTMLAnchorElement>("#lb-ext");
+
+  const open = (idx: number) => {
+    const frame = frames[idx];
+    if (!frame) return;
+    activeIdx = idx;
+
+    const thumb = frame.querySelector("img");
+    const capSpans = frame.querySelectorAll(".film-caption > span");
+    if (img) {
+      img.src = frame.dataset.fullSrc ?? "";
+      img.alt = thumb?.alt ?? "";
+    }
+    if (date) date.textContent = capSpans[0]?.textContent ?? "";
+    if (settings) settings.textContent = capSpans[1]?.textContent ?? "";
+    if (camera) camera.textContent = frame.dataset.camera ?? "";
+    if (ext) ext.href = frame.dataset.fullHref ?? "";
+
+    if (!dlg.open) dlg.showModal();
+  };
+
+  frames.forEach((btn, idx) => {
+    btn.addEventListener("click", () => open(idx));
+  });
+  dlg.querySelector("#lb-prev")?.addEventListener("click", () => {
+    open((activeIdx - 1 + frames.length) % frames.length);
+  });
+  dlg.querySelector("#lb-next")?.addEventListener("click", () => {
+    open((activeIdx + 1) % frames.length);
+  });
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      open((activeIdx - 1 + frames.length) % frames.length);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      open((activeIdx + 1) % frames.length);
+    }
+  });
 }
 
 function initCopyEmail(): void {
   const btn = document.getElementById("copy-email-btn");
   if (!btn) return;
+  const email = btn.dataset.email ?? "";
   let resetTimer: number | undefined;
   btn.addEventListener("click", () => {
-    const email = PROFILE.email;
     const markCopied = () => {
       btn.textContent = "Copied ✓";
       showToast(`Copied ${email}`);
@@ -285,7 +371,9 @@ function initCopyEmail(): void {
 
 initRailNav();
 initEraDeck();
-renderLedger();
+initProjectDrawer();
+initInteractivePlates();
+initPhotoGallery();
 initCopyEmail();
 
 const wordmark = document.getElementById("kinetic-wordmark");

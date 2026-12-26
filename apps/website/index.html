@@ -170,7 +170,7 @@
 
       <!-- ==================== FEATURED WORK SPREADS (Alternating Tonal Chapters) ==================== -->
       <section id="work" class="work-band" aria-label="Selected work">
-        <portfolio-projects></portfolio-projects>
+        <!-- PRERENDER:WORK -->
       </section>
 
       <!-- ==================== EXPERIENCE: INTERACTIVE CAREER TIMELINE + LEDGER ==================== -->
@@ -185,27 +185,29 @@
 
         <!-- Horizontal 3-Role Switcher + Expansive Detail Spread -->
         <div class="era-deck" id="era-deck">
-          <div class="era-tabs" role="tablist" aria-label="Career history" id="era-tabs"></div>
-          <div class="era-stage" id="era-stage" role="tabpanel" aria-live="polite"></div>
+          <div class="era-tabs" role="tablist" aria-label="Career history" id="era-tabs">
+            <!-- PRERENDER:ERA_TABS -->
+          </div>
+          <!-- PRERENDER:ERA_PANELS -->
         </div>
 
         <!-- Skills & Education Asymmetric Ledger -->
         <div class="practice-ledger">
           <div class="ledger-pane">
             <h3 class="ledger-heading">Technical skills</h3>
-            <div class="cap-rows" id="tools-list"></div>
+            <div class="cap-rows" id="tools-list"><!-- PRERENDER:SKILLS --></div>
           </div>
 
           <div class="ledger-pane ledger-pane--edu">
             <h3 class="ledger-heading">Education</h3>
-            <div class="edu-stack" id="edu-list"></div>
+            <div class="edu-stack" id="edu-list"><!-- PRERENDER:EDUCATION --></div>
           </div>
         </div>
       </section>
 
       <!-- ==================== DARKROOM PHOTOGRAPHY EXHIBITION ==================== -->
       <section id="photos" class="darkroom" aria-labelledby="photos-heading">
-        <portfolio-photos></portfolio-photos>
+        <!-- PRERENDER:PHOTOS -->
       </section>
     </main>
 
@@ -225,7 +227,12 @@
               <span class="closing-arrow" aria-hidden="true">↗</span>
             </a>
             <div class="closing-actions">
-              <button type="button" id="copy-email-btn" class="pill-btn is-solid">
+              <button
+                type="button"
+                id="copy-email-btn"
+                class="pill-btn is-solid"
+                data-email="ramanverma4183@gmail.com"
+              >
                 Copy email address
               </button>
               <a
