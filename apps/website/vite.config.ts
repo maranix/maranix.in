@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { defineConfig, transformWithEsbuild, type Plugin } from "vite-plus";
 
@@ -6,15 +7,19 @@ const CRITICAL_LINK_RE =
   /<link\s+[^>]*rel=["']stylesheet["'][^>]*href=["']\.\/src\/styles\/critical\.css["'][^>]*\/?>\s*/i;
 const STYLESHEET_LINK_RE = /<link\s+rel=["']stylesheet["'][^>]*href=["']([^"']+\.css)["'][^>]*>/g;
 
-function resolveLocalCssImports(filePath: string, seen = new Set<string>()): string {
+function resolveCssImports(filePath: string, seen = new Set<string>()): string {
   const abs = path.resolve(filePath);
   if (seen.has(abs)) return "";
   seen.add(abs);
-  const dir = path.dirname(abs);
+  const requireFromFile = createRequire(abs);
   const css = fs.readFileSync(abs, "utf8");
-  return css.replace(/@import\s+["'](\.[^"']+)["']\s*;/g, (_match, rel: string) =>
-    resolveLocalCssImports(path.resolve(dir, rel), seen),
-  );
+  return css.replace(/@import\s+["']([^"']+)["']\s*;/g, (match, specifier: string) => {
+    if (/^(?:https?:|data:)/.test(specifier)) return match;
+    const resolved = specifier.startsWith(".")
+      ? path.resolve(path.dirname(abs), specifier)
+      : requireFromFile.resolve(specifier);
+    return resolveCssImports(resolved, seen);
+  });
 }
 
 function criticalCssPlugins(): Plugin[] {
@@ -29,7 +34,7 @@ function criticalCssPlugins(): Plugin[] {
     },
     async buildStart() {
       const entry = path.resolve(rootDir, "src/styles/critical.css");
-      const raw = resolveLocalCssImports(entry);
+      const raw = resolveCssImports(entry);
       const result = await transformWithEsbuild(raw, "critical.css", {
         loader: "css",
         minify: true,

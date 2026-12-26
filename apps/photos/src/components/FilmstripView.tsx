@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { formatPhotoDate, getPhotoAlt, getPreviewUrl, type PhotoItem } from "../data/photos";
-import { prefersReducedMotion } from "../utils/kinetic";
+import { prefersReducedMotion } from "@maranix/ui/kinetic";
 
 interface FilmstripViewProps {
   photos: PhotoItem[];

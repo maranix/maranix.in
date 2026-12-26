@@ -1,5 +1,5 @@
 import "../styles/project-plates.css";
-import { prefersReducedMotion } from "./kinetic";
+import { prefersReducedMotion } from "@maranix/ui/kinetic";
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,

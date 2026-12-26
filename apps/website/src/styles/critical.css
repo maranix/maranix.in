@@ -3,8 +3,7 @@
  * Below-the-fold chapter styles live in ./site.css and ./project-plates.css.
  */
 
-@import "./typography.css";
-@import "./layout.css";
+@import "@maranix/ui/styles.css";
 
 :root {
   /* Light Polarity Palette */
@@ -15,14 +14,12 @@
   --ink-2: #3a3d45;
   --ink-3: #595d67;
 
+  --bg: var(--bone);
   --surface-0: var(--bone);
   --surface-1: #e9e6de;
   --ink-1: var(--ink);
   --line: var(--bone-line);
   --line-strong: var(--bone-line-strong);
-
-  --edge-x: clamp(1rem, 2.8vw, 3rem);
-  --rail-h: 3.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -42,128 +39,7 @@
   }
 }
 
-/* ---------- Base Reset ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--rail-h) + var(--safe-top));
-  -webkit-text-size-adjust: 100%;
-  background: var(--bone);
-  color: var(--ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-body {
-  font-family: var(--font-body);
-  font-size: var(--t-body);
-  line-height: var(--lh-body);
-  text-align: start;
-  background: var(--bone);
-  color: var(--ink);
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: auto;
-  min-block-size: 100dvh;
-  overflow-x: clip;
-  overflow-wrap: break-word;
-}
-
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 2dppx) {
-  body {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-}
-
-button,
-input {
-  font: inherit;
-  color: inherit;
-}
-
-a {
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Tactile paper grain */
-.paper-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 80;
-  opacity: 0.02;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-}
-
-@media (prefers-color-scheme: dark) {
-  .paper-grain {
-    opacity: 0.03;
-  }
-}
-
-.skip-link {
-  position: absolute;
-  inset-block-start: -100%;
-  inset-inline-start: var(--s-base);
-  z-index: 100;
-  padding: var(--s-tight) var(--s-base);
-  border-radius: var(--r-pill);
-  background: var(--ink);
-  color: var(--bone);
-  font-size: var(--t-caption);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  inset-block-start: var(--s-tight);
-}
-
 /* ---------- Shared Opening Controls ---------- */
-.meta-key {
-  font-family: var(--font-mono);
-  font-size: var(--t-micro);
-  font-weight: 500;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.015em;
-}
-
-.mono-label {
-  font-family: var(--font-mono);
-  font-size: var(--t-code);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -361,11 +237,6 @@ a {
 
 .brand-mark:hover {
   opacity: 0.68;
-}
-
-.rv-mark {
-  display: block;
-  flex-shrink: 0;
 }
 
 .site-nav {

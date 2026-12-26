@@ -1,6 +1,6 @@
 import { getCuratedPhotos, type PhotoPreview } from "../data/photos";
 import { PROFILE } from "../data/portfolio";
-import { prefersReducedMotion } from "./kinetic";
+import { prefersReducedMotion } from "@maranix/ui/kinetic";
 
 export class PortfolioPhotos extends HTMLElement {
   private mounted = false;

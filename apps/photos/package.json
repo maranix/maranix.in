@@ -9,12 +9,11 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "@maranix/dichroic": "workspace:*",
+    "@maranix/ui": "workspace:*",
     "@solidjs/web": "^2.0.4",
     "solid-js": "^2.0.4"
   },
   "devDependencies": {
-    "@maranix/styles": "workspace:*",
     "@solidjs/vite-plugin": "^3.0.1",
     "typescript": "catalog:",
     "vite": "catalog:",

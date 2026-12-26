@@ -1,4 +1,4 @@
-import { initKineticWordmark, prefersReducedMotion } from "./components/kinetic";
+import { initKineticWordmark, prefersReducedMotion } from "@maranix/ui/kinetic";
 import { registerPortfolioPhotos } from "./components/portfolio-photos";
 import { registerPortfolioProjects } from "./components/portfolio-projects";
 import { EDUCATION, EXPERIENCE, PROFILE, SKILLS } from "./data/portfolio";

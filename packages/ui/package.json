@@ -1,0 +1,19 @@
+{
+  "name": "@maranix/ui",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./kinetic": "./src/kinetic.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./base.css": "./src/styles/base.css"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

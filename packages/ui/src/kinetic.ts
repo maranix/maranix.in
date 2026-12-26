@@ -1,10 +1,18 @@
-// Zero-idle variable-font spring physics (0 FPS at rest), adapted from apps/website.
+// Zero-idle variable-font spring physics (0 FPS at rest).
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
 export function prefersReducedMotion(): boolean {
   return reducedMotion.matches;
+}
+
+export interface KineticWordmarkOptions {
+  host?: HTMLElement | null;
+  minRadius?: number;
+  maxRadius?: number;
+  wdthDelta?: number;
+  wghtDelta?: number;
 }
 
 interface GlyphSpring {
@@ -21,7 +29,18 @@ interface GlyphSpring {
  * Splits a display wordmark into glyph spans that breathe subtly along Mona Sans
  * variable `wdth` / `wght` axes near the pointer. Sleeps at 0 FPS once settled.
  */
-export function initKineticWordmark(container: HTMLElement): () => void {
+export function initKineticWordmark(
+  container: HTMLElement,
+  options: KineticWordmarkOptions = {},
+): () => void {
+  const {
+    host = container,
+    minRadius = 200,
+    maxRadius = 300,
+    wdthDelta = 28,
+    wghtDelta = 360,
+  } = options;
+  const targetHost = host ?? container;
   const restWdth = 92;
   const restWght = 820;
   const glyphs: GlyphSpring[] = [];
@@ -53,12 +72,14 @@ export function initKineticWordmark(container: HTMLElement): () => void {
     }
   });
 
+  const restore = () => {
+    lines.forEach((line, i) => {
+      line.textContent = originalTexts[i];
+    });
+  };
+
   if (!finePointer.matches || prefersReducedMotion() || glyphs.length === 0) {
-    return () => {
-      lines.forEach((line, i) => {
-        line.textContent = originalTexts[i];
-      });
-    };
+    return restore;
   }
 
   let rafId: number | null = null;
@@ -111,10 +132,9 @@ export function initKineticWordmark(container: HTMLElement): () => void {
     }
   };
 
-  const host = container.closest<HTMLElement>(".masthead") ?? container;
   const onPointerMove = (e: PointerEvent) => {
     if (prefersReducedMotion()) return;
-    const radius = Math.max(180, Math.min(window.innerWidth * 0.22, 280));
+    const radius = Math.max(minRadius, Math.min(window.innerWidth * 0.22, maxRadius));
     for (const g of glyphs) {
       const r = g.el.getBoundingClientRect();
       const cx = r.left + r.width * 0.5;
@@ -122,8 +142,8 @@ export function initKineticWordmark(container: HTMLElement): () => void {
       const d = Math.hypot(e.clientX - cx, e.clientY - cy);
       const t = Math.max(0, 1 - d / radius);
       const ease = t * t * (3 - 2 * t);
-      g.targetWdth = restWdth + ease * 26;
-      g.targetWght = restWght - ease * 340;
+      g.targetWdth = restWdth + ease * wdthDelta;
+      g.targetWght = restWght - ease * wghtDelta;
     }
     wake();
   };
@@ -136,15 +156,13 @@ export function initKineticWordmark(container: HTMLElement): () => void {
     wake();
   };
 
-  host.addEventListener("pointermove", onPointerMove);
-  host.addEventListener("pointerleave", onPointerLeave);
+  targetHost.addEventListener("pointermove", onPointerMove);
+  targetHost.addEventListener("pointerleave", onPointerLeave);
 
   return () => {
-    host.removeEventListener("pointermove", onPointerMove);
-    host.removeEventListener("pointerleave", onPointerLeave);
+    targetHost.removeEventListener("pointermove", onPointerMove);
+    targetHost.removeEventListener("pointerleave", onPointerLeave);
     if (rafId !== null) cancelAnimationFrame(rafId);
-    lines.forEach((line, i) => {
-      line.textContent = originalTexts[i];
-    });
+    restore();
   };
 }

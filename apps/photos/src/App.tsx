@@ -17,7 +17,7 @@ import {
   MONTH_NAMES_FULL,
   type PhotoItem,
 } from "./data/photos";
-import { initKineticWordmark } from "./utils/kinetic";
+import { initKineticWordmark } from "@maranix/ui/kinetic";
 
 type ViewMode = "grid" | "strip";
 
@@ -101,7 +101,15 @@ export function App() {
     const cleanups: (() => void)[] = [];
 
     if (wordmarkRef) {
-      cleanups.push(initKineticWordmark(wordmarkRef));
+      cleanups.push(
+        initKineticWordmark(wordmarkRef, {
+          host: wordmarkRef.closest<HTMLElement>(".masthead"),
+          minRadius: 180,
+          maxRadius: 280,
+          wdthDelta: 26,
+          wghtDelta: 340,
+        }),
+      );
     }
 
     if (railRef) {

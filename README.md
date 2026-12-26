@@ -25,12 +25,12 @@ maranix.in
 
 ### Module Responsibilities
 
-| Path          | Module            | Purpose                                                |
-| :------------ | :---------------- | :----------------------------------------------------- |
-| `/`           | `apps/website`    | Landing page, biography, and primary navigation links. |
-| `/blog/*`     | `apps/blog`       | Articles, technical notes, and long-form content.      |
-| `/projects/*` | `apps/projects`   | Interactive applications and project demonstrations.   |
-| Shared        | `packages/styles` | Shared CSS reset, design tokens, and base styling.     |
+| Path          | Module          | Purpose                                                |
+| :------------ | :-------------- | :----------------------------------------------------- |
+| `/`           | `apps/website`  | Landing page, biography, and primary navigation links. |
+| `/blog/*`     | `apps/blog`     | Articles, technical notes, and long-form content.      |
+| `/projects/*` | `apps/projects` | Interactive applications and project demonstrations.   |
+| Shared        | `packages/ui`   | Shared design tokens, base styles, and UI helpers.     |
 
 ---
 
@@ -53,7 +53,7 @@ maranix.in/
 ├── apps/
 │   └── website/          # Static landing page
 ├── packages/
-│   └── styles/           # Shared CSS tokens, reset, and base styles
+│   └── ui/               # Shared design tokens, base styles, and UI helpers
 ├── pnpm-workspace.yaml   # Monorepo workspace configuration
 ├── package.json          # Root scripts and dev dependencies
 ├── vite.config.ts        # Global Vite+ lint and format configuration

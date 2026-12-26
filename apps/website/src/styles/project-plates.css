@@ -1,5 +1,5 @@
 /* Interactive engineering plates for portfolio project spreads.
- * Uses local Dichroic spacing (--s-*), concentric radii (--r-*), and type tokens (--t-*).
+ * Uses @maranix/ui spacing (--s-*), concentric radii (--r-*), and type tokens (--t-*).
  * Scoped to Obsidian (.work-spread) and Warm Limestone (.work-spread--stone) polarity.
  * All semantic spot ink tokens clear >= 4.5:1 contrast on their respective plate surfaces.
  */
