@@ -1,3 +1,4 @@
+import "../styles/project-plates.css";
 import { prefersReducedMotion } from "./kinetic";
 
 function el<K extends keyof HTMLElementTagNameMap>(
